@@ -378,7 +378,7 @@ export const FORMATS={
   teamamericano:{name:'Team-Americano',   short:'Feste Partner, rotierende Gegner ohne Wiederholung.',    team:true, groups:false,online:true},
   teammexicano: {name:'Team-Mexicano',    short:'Feste Partner, Gegner nach Tabellenstand (1. vs 2.).',   team:true, groups:false,online:true},
   mixicano:     {name:'Mixicano',         short:'Mixed: jedes Team = 1× Gruppe A + 1× Gruppe B.',         team:false,groups:true, online:false},
-  kingofcourt:  {name:'King of the Court',short:'Sieger steigen auf, Verlierer ab — Court 1 ist der Thron.',team:false,groups:false,online:true},
+  kingofcourt:  {name:'King of the Court',short:'Sieger steigen auf, Verlierer ab — wer am Ende den King Court gewinnt, siegt.',team:false,groups:false,online:true},
   knockout:     {name:'K.-o.-Turnier',    short:'Feste Teams — wer verliert, ist raus. Bis zum Finale.',  team:true, groups:false,online:true},
 };
 
@@ -389,6 +389,7 @@ export const FORMATS={
 export const FORMAT_RULES={
   americano:[
     ['Prinzip','Doppel mit wechselnden Partnern — jede Runde werden neu gemischt.'],
+    ['Mixed','Optional: jedes Team eine Dame und ein Herr, Geschlecht per Knopf neben dem Namen.'],
     ['Paarung','Jede Runde wird so gelost, dass möglichst neue Partner UND neue Gegner entstehen.'],
     ['Wertung','Individuell: jede:r sammelt eigene Punkte, unabhängig vom Partner.'],
     ['Passt für','Gemischte Spielstärken — jede:r spielt mit jedem.'],
@@ -413,14 +414,15 @@ export const FORMAT_RULES={
   ],
   mixicano:[
     ['Prinzip','Mixed-Format: jedes Team besteht aus einer Person aus Gruppe A und einer aus Gruppe B.'],
-    ['Gruppen','Zuweisung über den A/B-Knopf neben den Namen — mindestens zwei pro Gruppe.'],
+    ['Gruppen','Zuweisung über den Knopf neben den Namen — als Damen/Herren oder als freie Gruppen A/B (z. B. stark/schwach). Mindestens zwei pro Gruppe.'],
     ['Paarung','Partner und Gegner wechseln jede Runde, die Gruppen-Mischung bleibt erhalten.'],
     ['Wertung','Individuell wie beim Americano.'],
   ],
   kingofcourt:[
     ['Prinzip','Court 1 ist der Thron: wer gewinnt, rückt auf, wer verliert, rutscht ab.'],
-    ['Paarung','Sieger steigen einen Court hoch, Verlierer einen runter; auf jedem Court wird neu gemischt.'],
-    ['Wertung','Individuell — entscheidend ist, wie weit oben man am Ende steht.'],
+    ['Paarung','Sieger steigen einen Court hoch, Verlierer einen runter; auf jedem Court wird neu gemischt. Welcher Court der King Court ist, legt ihr selbst fest.'],
+    ['Wertung','Keine Punkte- oder Siegwertung: es gewinnt, wer am Ende auf dem King Court gewinnt. Dahinter zählt die Position — Verlierer King Court, Sieger des nächsten Courts und so weiter.'],
+    ['Mixed','Optional: jedes Team eine Dame und ein Herr, dann steigen beide Leitern getrennt auf und ab.'],
     ['Wichtig','Jedes Match braucht einen Sieger — bei Gleichstand Golden Point spielen.'],
   ],
   knockout:[
@@ -602,8 +604,9 @@ export function genKingOfCourtRound(playerIds,history=[],maxCourts=null,prior=nu
   // Court-Index zählt; wer pausierte, reiht sich unten ein.
   const pos={};
   last.courts.forEach((m,ci)=>{
-    winnerOf(m).forEach(id=>{pos[id]=Math.max(0,2*ci-1);});
-    loserOf(m).forEach(id=>{pos[id]=2*ci+2;});
+    const l=m.lvl??ci;
+    winnerOf(m).forEach(id=>{pos[id]=Math.max(0,2*l-1);});
+    loserOf(m).forEach(id=>{pos[id]=2*l+2;});
   });
   // Wer letzte Runde pausierte, reiht sich ganz unten ein.
   const BOTTOM=2*numCourts+4;
@@ -621,6 +624,59 @@ export function genKingOfCourtRound(playerIds,history=[],maxCourts=null,prior=nu
     courts.push({id:`c${i/4}`,t1:[g[0],g[2]],t2:[g[1],g[3]],s1:null,s2:null,done:false});
   }
   return {courts,sitOut};
+}
+
+/* ── KING OF THE COURT, MIXED ─────────────────────────────────────
+   Je Team eine Person aus Gruppe A und eine aus Gruppe B (Damen/
+   Herren). Zwei getrennte Leitern, eine je Gruppe, mit derselben
+   Bewegung wie oben — nur in 2er- statt 4er-Bloecken: auf jedem Court
+   landen zwei aus A und zwei aus B. Die beiden, die zusammen gewonnen
+   haben, spielen danach gegeneinander (Cross-Split): [A0,B1] gegen
+   [A1,B0]. Runde 1 setzt wie Mixicano (wenig Wiederholung). */
+export function genKingOfCourtMixedRound(players,history=[],maxCourts=null,prior=null){
+  const A=players.filter(p=>(p.group||'A')!=='B').map(p=>p.id);
+  const B=players.filter(p=>(p.group||'A')==='B').map(p=>p.id);
+  const cap=Math.floor(Math.min(A.length,B.length)/2);
+  const numCourts=Math.max(1,maxCourts?Math.min(maxCourts,cap):cap);
+  const last=history[history.length-1];
+  if(!last||!last.courts?.length) return genMixicanoRound(players,history,numCourts,prior);
+  const sitA=pickSitOut(A,history,A.length-numCourts*2), sitB=pickSitOut(B,history,B.length-numCourts*2);
+  const pos={};
+  last.courts.forEach((m,ci)=>{
+    const l=m.lvl??ci;
+    winnerOf(m).forEach(id=>{pos[id]=Math.max(0,2*l-1);});
+    loserOf(m).forEach(id=>{pos[id]=2*l+2;});
+  });
+  const BOTTOM=2*numCourts+4;
+  const ladder=ids=>{const j=new Map(ids.map(id=>[id,Math.random()]));
+    return [...ids].sort((a,b)=>(pos[a]??BOTTOM)-(pos[b]??BOTTOM)||j.get(a)-j.get(b));};
+  const la=ladder(A.filter(id=>!sitA.includes(id))), lb=ladder(B.filter(id=>!sitB.includes(id)));
+  const courts=[];
+  for(let i=0;i<numCourts;i++){
+    const a=la.slice(2*i,2*i+2), b=lb.slice(2*i,2*i+2);
+    if(a.length<2||b.length<2) break;
+    courts.push({id:`c${i}`,t1:[a[0],b[1]],t2:[a[1],b[0]],s1:null,s2:null,done:false});
+  }
+  return {courts,sitOut:[...sitA,...sitB]};
+}
+
+/* King Court frei waehlbar: die Generatoren rechnen in Leiter-Stufen
+   (Stufe 0 = Thron), gespielt wird auf echten Courts. kingCourt ist
+   der Court-Index des Throns; die uebrigen Stufen folgen auf den
+   anderen Courts in ihrer Reihenfolge (King = Court 3 bei vier
+   Courts → Stufen auf Court 3, 1, 2, 4). Die Runde steht danach in
+   Court-Reihenfolge — Court-Namen, Platzkarte und Anzeige lesen den
+   Index —, jede Partie traegt ihre Stufe in `lvl`. */
+export function kingOrder(n,kingCourt=0){
+  const k=Math.min(Math.max(0,kingCourt|0),Math.max(0,n-1));
+  return [k,...Array.from({length:n},(_,i)=>i).filter(i=>i!==k)];
+}
+function placeOnCourts(r,kingCourt){
+  if(!r?.courts?.length) return r;
+  const order=kingOrder(r.courts.length,kingCourt);
+  const out=new Array(r.courts.length);
+  r.courts.forEach((m,l)=>{const ci=order[l];out[ci]={...m,id:`c${ci}`,lvl:l};});
+  return {...r,courts:out};
 }
 
 /* ── K.-o.-TURNIER (Single Elimination, feste Teams) ──────────────
@@ -683,7 +739,7 @@ export function genKnockoutRound(playerIds,history=[],maxCourts=null){
    Gibt null zurück, wenn der Modus fertig ist (nur K.-o.).
    singles (Einzel-Courts) gilt nur für Americano/Mexicano — Team-,
    Gruppen- und Leiter-Formate brauchen zwingend 4er-Courts. */
-export function genRound(format,players,{history=[],leaderboard=[],maxCourts=null,singles=[],meetLog=null}={}){
+export function genRound(format,players,{history=[],leaderboard=[],maxCourts=null,singles=[],meetLog=null,mixed=false,kingCourt=0}={}){
   const objs=players.map(p=>(typeof p==='object'&&p!==null)?p:{id:p});
   const ids=objs.map(p=>p.id);
   // Gedaechtnis der letzten Turniere — nur ein Tiebreaker, siehe
@@ -695,9 +751,15 @@ export function genRound(format,players,{history=[],leaderboard=[],maxCourts=nul
     case 'teamamericano': return genTeamAmericanoRound(ids,history,maxCourts,prior);
     case 'teammexicano':  return genTeamMexicanoRound(ids,leaderboard,maxCourts,history,prior);
     case 'mixicano':      return genMixicanoRound(objs,history,maxCourts,prior);
-    case 'kingofcourt':   return genKingOfCourtRound(ids,history,maxCourts,prior);
+    case 'kingofcourt':   return placeOnCourts(mixed
+      ?genKingOfCourtMixedRound(objs,history,maxCourts,prior)
+      :genKingOfCourtRound(ids,history,maxCourts,prior),kingCourt);
     case 'knockout':      return genKnockoutRound(ids,history,maxCourts);
-    default:              return genAmericanoRound(ids,history,maxCourts,singles,prior);
+    default:              return mixed
+      // Mixed Americano: wechselnde Partner, aber immer A + B — genau
+      // das rechnet der Mixicano-Generator.
+      ?genMixicanoRound(objs,history,maxCourts,prior)
+      :genAmericanoRound(ids,history,maxCourts,singles,prior);
   }
 }
 
@@ -747,7 +809,10 @@ export function calcLeaderboard(players,rounds,winMode='points',pauseMode='mean'
     (round.sitOut||[]).forEach(pid=>{if(stats[pid]) stats[pid].sitOut++;});
   });
   // Phase 2: compute bonuses (kept SEPARATE from real stats)
-  if(pauseMode==='none'){
+  if(winMode==='position'){
+    // King of the Court: gewertet wird die Position, nicht Punkte —
+    // Pausen-Boni gibt es hier nicht.
+  } else if(pauseMode==='none'){
     // Kein Ausgleich gewuenscht — sitOut wird weiter gezaehlt (die
     // Tabelle zeigt die Pausen), aber ohne Gutschrift.
   } else if(pauseMode==='fixed'){
@@ -789,7 +854,35 @@ export function calcLeaderboard(players,rounds,winMode='points',pauseMode='mean'
     s.totalPts=s.pts+s.bonusPts+s.adjPts;
     s.totalWins=s.wins+s.bonusWins+s.adjWins;
   });
+  if(winMode==='position') courtPositions(stats,rounds);
   return Object.values(stats);
+}
+
+/* ── Wertung nach Court-Position (King of the Court) ──────────────
+   Es gewinnt, wer am Ende auf dem King Court gewinnt. Die Tabelle
+   folgt der Leiter nach dem letzten gespielten Match jedes Spielers:
+   Sieger Stufe 0, Verlierer Stufe 0, Sieger Stufe 1, … — wer zuletzt
+   in einer spaeteren Runde gespielt hat, steht vor dem, der da
+   pausierte. Felder: posRound, posVal (kleiner = besser), posLvl,
+   posWon, posMate (Partner in diesem Match). */
+function courtPositions(stats,rounds){
+  rounds.forEach((round,ri)=>{
+    (round.courts||[]).forEach((m,ci)=>{
+      if(!m.done) return;
+      const l=m.lvl??ci, w=winnerOf(m), lo=loserOf(m);
+      [[w,true],[lo,false]].forEach(([team,won])=>team.forEach((id,k)=>{
+        const st=stats[id]; if(!st) return;
+        st.posRound=ri; st.posVal=2*l+(won?0:1); st.posLvl=l; st.posCourt=ci; st.posWon=won; st.posMate=team[1-k];
+      }));
+    });
+  });
+}
+/* Ein Vergleicher fuer alle Tabellen — Punkte, Siege oder Position. */
+export function lbCompare(winMode){
+  if(winMode==='position') return (a,b)=>(b.posRound??-1)-(a.posRound??-1)
+    ||(a.posVal??99)-(b.posVal??99)||b.totalPts-a.totalPts;
+  if(winMode==='wins') return (a,b)=>b.totalWins-a.totalWins||b.totalPts-a.totalPts;
+  return (a,b)=>b.totalPts-a.totalPts||b.totalWins-a.totalWins;
 }
 
 /* ── SCHNELLSTARTS ────────────────────────────────────────────────

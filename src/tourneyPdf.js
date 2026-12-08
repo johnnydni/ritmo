@@ -32,7 +32,7 @@
    Faellt das Nachladen einer Schrift oder der Wortmarke aus, entsteht
    das PDF trotzdem — dann eben in Helvetica und ohne Logo.
 ═══════════════════════════════════════════════════════════════ */
-import { calcLeaderboard, FORMATS, roundPauseBonus, winLine } from './tournament.js';
+import { calcLeaderboard, FORMATS, roundPauseBonus, winLine, lbCompare } from './tournament.js';
 import { getAssetBase, coverSrc } from './utils.js';
 import centauriUrl from './fonts/centauri.ttf';
 import sgLightUrl from './fonts/pdf/sg-light.ttf';
@@ -144,14 +144,17 @@ export async function buildTourneyPdf(tourney){
 
   /* ── Daten ─────────────────────────────────────────────────── */
   const P=tourney.players||[], R=tourney.rounds||[];
-  const wins=tourney.winMode==='wins';
+  const wins=tourney.winMode==='wins', pos=tourney.winMode==='position';
   const lb=calcLeaderboard(P,R,tourney.winMode,tourney.pauseMode,tourney.pausePts)
-    .sort((a,b)=>wins?(b.totalWins-a.totalWins||b.totalPts-a.totalPts)
-                    :(b.totalPts-a.totalPts||b.totalWins-a.totalWins));
-  const win=lb[0];
+    .sort(lbCompare(tourney.winMode));
   const nameOf=id=>P.find(p=>p.id===id)?.name||'?';
   const team=ids=>(ids||[]).map(nameOf).join(' & ');
-  const score=p=>wins?p.totalWins:p.totalPts;
+  /* King of the Court: Sieger ist das Team, das zuletzt auf dem King
+     Court gewonnen hat. */
+  const win=lb[0]&&(pos&&lb[0].posMate!=null?{...lb[0],name:`${lb[0].name} & ${nameOf(lb[0].posMate)}`}:lb[0]);
+  const cName=i=>(tourney.courtNames?.[i]||'').trim()||`Court ${(i??0)+1}`;
+  const score=p=>pos?(p.posLvl==null?'–':cName(p.posCourt)):wins?p.totalWins:p.totalPts;
+  const unit=p=>pos?(p.posLvl==null?'noch kein Match':`${p.posLvl===0?'King Court – ':''}${p.posWon?'Sieg':'Niederlage'}`):wins?'Siege':'Punkte';
   const fmt=FORMATS[tourney.format]?.name||'Turnier';
   const played=R.reduce((a,r)=>a+(r.courts||[]).filter(c=>c.done).length,0);
 
@@ -214,7 +217,7 @@ export async function buildTourneyPdf(tourney){
     tiles.forEach(([v,l],i)=>{
       const x=M+i*(tw+g);
       glass(x,y,tw,th);
-      font(THIN); size(28); col(l===(wins?'Siege':'Punkte')?O:T1);
+      font(THIN); size(28); col(l===(wins?'Siege':pos?'':'Punkte')?O:T1);
       put(String(v??0),x+5,y+12.5);
       font(BODY,'bold'); size(8.5); col(T2);
       put(l,x+5,y+18.6);
@@ -239,11 +242,11 @@ export async function buildTourneyPdf(tourney){
     font(BODY,'normal'); size(7.8); col(T3);
     put(`${p.wins} S  ·  ${p.losses} N  ·  ${p.sitOut} P`,nx,cy+4.1);
     /* Wertung: duenn und gross, der Fuehrende orange. */
-    font(THIN); size(21); col(i===0?O:T1);
+    font(THIN); size(pos?13:21); col(i===0?O:T1);
     put(String(score(p)),PW-M,cy+1.6,{align:'right'});
-    const bonus=wins?p.bonusWins:p.bonusPts;
+    const bonus=pos?0:wins?p.bonusWins:p.bonusPts;
     font(BODY,'normal'); size(7); col(bonus?BLUE:T3);
-    put(bonus?`inkl. +${bonus} Pause`:(wins?'Siege':'Punkte'),PW-M,cy+5.4,{align:'right'});
+    put(bonus?`inkl. +${bonus} Pause`:unit(p),PW-M,cy+5.4,{align:'right'});
     if(i<lb.length-1) hair(y+RH,nx);
     y+=RH;
   });

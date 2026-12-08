@@ -90,6 +90,54 @@ When changing scoring rules, edit the reducer — the `Match` screen is a thin s
 - **Sit-out compensation**: controlled by the tournament's `pauseMode` (wizard step "Runden & Regeln", or the Sieger-Modus card in the classic form). `'mean'` (default, and the fallback for tournaments saved before the setting existed) credits sit-outs the rounded per-round mean as `bonusPts` in `points` mode, or `+1 win per sit-out` for lower-half players in `wins` mode. `'fixed'` credits a flat `pausePts` per sit-out as `bonusPts` (also in `wins` mode, where points act as the tiebreak) — unlike `'mean'` it needs no confirmed results in the round. `'none'` credits nothing — sit-outs are still counted for the P column, just not compensated. Bonuses are kept on separate fields (`bonusPts`/`bonusWins`) and only folded into `totalPts`/`totalWins` at the end.
 - **Next-round preview**: while a round runs, `TournamentPlay` already draws the *following* round and keeps it on `tourney.nextPreview = {forRound, round}`; `nextRound()` then plays exactly that draw instead of generating a fresh one. This is what feeds the "Danach" page in the live participant view *and* the Danach-Fach der Timer-Karte beim Host. It only happens for formats in `PREVIEWABLE_FORMATS` (`americano`, `teamamericano`, `mixicano`) whose pairings depend on the *history* of who played with/against whom. Mexicano and Team-Mexicano draw from the leaderboard, King of the Court and Knockout from the current round's winners — previewing those would fix the pairings before the results exist and stop them being the format the host picked, so they show an honest "steht noch nicht fest" instead.
 
+### King of the Court: King Court und Wertung nach Position
+
+- **Der King Court ist waehlbar** (`tourney.kingCourt`, Court-Index;
+  Assistent Schritt „Wertung“ bzw. Sieger-Modus-Karte im Formular,
+  `KingCourtWertung`). Die Generatoren rechnen in Leiter-Stufen
+  (Stufe 0 = Thron); `placeOnCourts` in tournament.js legt sie auf
+  echte Courts: Stufe 0 auf den King Court, die uebrigen Stufen auf
+  die anderen Courts in ihrer Reihenfolge (`kingOrder`). Die Runde
+  steht danach in Court-Reihenfolge (Namen, Platzkarte, Anzeige lesen
+  den Index), jede Partie traegt ihre Stufe in **`lvl`** — der
+  naechste Leiterschritt liest `m.lvl ?? ci`, alte Turniere ohne `lvl`
+  laufen also weiter. Die Court-Karte zeigt auf Stufe 0 die Plakette
+  „King“.
+- **Keine Punkte, keine Siege**: King of the Court speichert
+  `winMode:'position'`. Es gewinnt das Team, das in der letzten Runde
+  auf dem King Court gewinnt; dahinter Verlierer King Court, Sieger
+  Stufe 1, Verlierer Stufe 1 … (`courtPositions` in
+  `calcLeaderboard`: `posRound`, `posVal`, `posLvl`, `posCourt`,
+  `posWon`, `posMate`). Wer in der letzten Runde pausierte, steht
+  darunter. Pausen-Boni gibt es dort nicht, der Pausen-Block ist
+  ausgeblendet, Punkte lassen sich nicht korrigieren.
+- **Ein Vergleicher fuer alle Tabellen**: `lbCompare(winMode)` aus
+  tournament.js — Endstand, laufende Tabelle, Teilnehmer, Bildschirm,
+  PDF, Text-Teilen und die Mexicano-Auslosung sortieren damit. Wer
+  eine neue Tabelle baut, sortiert damit und zeigt die Wertung ueber
+  `lbShow(t,p)` (bei Position: Court des letzten Matches + Sieg/
+  Niederlage statt einer Zahl). Den Siegernamen liefert
+  `winnerName(t,w)` — bei Position das Paar („Dirk & Anna“).
+
+### Mixed: Damen/Herren neben dem Namen
+
+- **Mixed-Schalter** bei Americano und King of the Court
+  (`tourney.mixed`, `MixOptions` unter der Formatwahl in Assistent und
+  Formular). Mixed Americano laeuft ueber den Mixicano-Generator,
+  Mixed King of the Court ueber `genKingOfCourtMixedRound`: zwei
+  getrennte Leitern (je Geschlecht), auf jedem Court zwei aus jeder,
+  die zuletzt gemeinsamen Sieger spielen gegeneinander. Einzel-Courts
+  (1v1) gibt es im Mixed Americano nicht.
+- **Mixicano** waehlt, ob die Gruppen Damen/Herren sind oder freie
+  Gruppen A/B (z. B. stark/schwach): `tourney.groupMode` = `'gender'`
+  | `'ab'`. Alte Mixicano-Turniere ohne den Wert gelten als A/B.
+- Gespeichert wird beides in **`player.group`** (`'A'` = Dame bzw.
+  Gruppe A, `'B'` = Herr bzw. Gruppe B). Der Knopf neben dem Namen ist
+  `GroupBtn` (♀ orange / ♂ blau bzw. A/B); neue Spieler bekommen
+  abwechselnd A/B. Mindestens zwei je Seite.
+- Online-Turniere kennen Mixed nicht — dort gibt es keine Namensliste
+  beim Host.
+
 ### Turnier-PDF (`src/tourneyPdf.js`)
 
 "Teilen" an einem beendeten Turnier erzeugt ein PDF **im Stil des

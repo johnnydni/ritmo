@@ -28,7 +28,7 @@ import { getLevelLabel, getLevelTier, getLevelColor, estimateLevel } from "./lev
 import { B0, A0, PL, ptD, wG, bo3R, amR, DEFCFG } from "./game.js";
 import { PCOLS, shuffle, genAmericanoRound, genMexicanoRound, calcLeaderboard, FORMATS, FORMAT_RULES, genRound,
   DEFAULT_QUICK_STARTS, QS_MAX, normQuickStart, normQuickStarts, quickStartSub, quickStartPreset,
-  roundMeanBreakdown, roundPauseBonus, meetLogEntry, MEET_LOG_MAX, winLine } from "./tournament.js";
+  roundMeanBreakdown, roundPauseBonus, meetLogEntry, MEET_LOG_MAX, winLine, lbCompare } from "./tournament.js";
 import { RINGS, CUES, playRing, playCue, unlockAudio } from "./audio.js";
 import { CL_COLS, CL_ROWS, defaultLayout, normLayout, layoutBounds, moveTo,
   rotateCourt, compactLayout } from "./courtLayout.js";
@@ -8394,15 +8394,35 @@ function LbRow({rank,name,suffix='',wins=0,losses=0,pauses=0,
 
 /* Die Wertung einer Zeile: gross und duenn (Inter 300), der Fuehrende
    orange. `note` ersetzt die Einheit darunter (z. B. „angepasst"). */
-function LbScore({value,lead=false,unit,note,bonus}){
+function LbScore({value,lead=false,unit,note,bonus,small=false}){
   return(<>
-    <span style={{color:lead||note?T.o:T.t1,fontSize:28,fontWeight:300,lineHeight:1,
-      fontVariantNumeric:'tabular-nums'}}>{value}</span>
+    <span style={{color:lead||note?T.o:T.t1,fontSize:small?17:28,fontWeight:small?500:300,lineHeight:1,
+      whiteSpace:'nowrap',fontVariantNumeric:'tabular-nums'}}>{value}</span>
     <span style={{color:note?T.o:T.t3,fontSize:10,fontWeight:600,lineHeight:1}}>
       {note||unit}</span>
     <PauseBonusChip value={bonus} size={8}/>
   </>);
 }
+
+/* Was rechts in der Tabellenzeile steht. Bei King of the Court
+   (winMode 'position') zaehlen keine Punkte: dort steht der Court des
+   letzten Matches und ob es gewonnen wurde — das IST die Wertung. */
+const lbShow=(t,p)=>t?.winMode==='position'
+  ?{value:p.posLvl==null?'–':courtLabel(t.courtNames,p.posCourt),small:true,bonus:0,
+    unit:p.posLvl==null?'noch kein Match':`${p.posLvl===0?'King Court · ':''}${p.posWon?'Sieg':'Niederlage'}`}
+  :t?.winMode==='wins'?{value:p.totalWins,unit:'Siege',bonus:p.bonusWins}
+  :{value:p.totalPts,unit:'Punkte',bonus:p.bonusPts};
+/* Sieger als Name — bei King of the Court das Team, das zuletzt auf
+   dem King Court gewonnen hat. */
+const winnerName=(t,w)=>{
+  if(!w) return '';
+  if(w.team) return w.team.name;
+  if(t?.winMode==='position'&&w.posMate!=null){
+    const m=(t.players||[]).find(p=>p.id===w.posMate);
+    if(m) return `${w.name} & ${m.name}`;
+  }
+  return w.name;
+};
 
 /* Namen bleiben kurz — sonst sprengen sie Court-Karten, Tabelle und
    Monitor-Ansicht, wo nebeneinander bis zu vier Namen stehen. */
@@ -9018,6 +9038,124 @@ function TeamRoster({players,renamePlayer,addPlayer,addTeam,removeTeam,swapPlaye
   );
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   MIXED UND KING COURT — Bausteine fuer Assistent und Formular.
+
+   - Mixed: bei Americano und King of the Court ein Schalter; dann
+     besteht jedes Team aus einer Dame und einem Herrn. Mixicano ist
+     immer gemischt und waehlt stattdessen, ob die beiden Gruppen
+     Damen/Herren sind oder freie Gruppen A/B (z. B. stark/schwach).
+     Gespeichert wird beides in `player.group` ('A' = Dame bzw.
+     Gruppe A, 'B' = Herr bzw. Gruppe B) — die Generatoren kennen nur
+     die zwei Gruppen.
+   - King Court: bei King of the Court der Court, auf dem der Thron
+     steht (`tourney.kingCourt`, Court-Index). Gewertet wird dort
+     nicht nach Punkten, sondern nach Position (winMode 'position').
+═══════════════════════════════════════════════════════════════ */
+const MIXED_FORMATS=['americano','kingofcourt'];
+const GRPB=PCOLS[1]; // Gruppe B / Herren — aus der Spieler-Palette
+const isMixedFmt=(format,mixed)=>!!FORMATS[format]?.groups||(MIXED_FORMATS.includes(format)&&!!mixed);
+const grpGender=(format,groupMode)=>FORMATS[format]?.groups?groupMode!=='ab':true;
+/* Knopf neben dem Namen. Damen orange, Herren blau, Gruppen A/B in
+   denselben Farben. */
+function GroupBtn({p,gender,onToggle,size=34}){
+  const b=(p.group||'A')==='B';
+  const lab=gender?(b?'Herr':'Dame'):(b?'Gruppe B':'Gruppe A');
+  return(
+    <button onClick={()=>{buzz(5);onToggle(p.id,b?'A':'B');}}
+      aria-label={`${lab} – wechseln`} title={`${lab} – tippen zum Wechseln`}
+      style={{width:size,height:size,borderRadius:'50%',flexShrink:0,padding:0,cursor:'pointer',
+        background:b?rgba(GRPB,0.16):T.oSoft,border:`1.5px solid ${b?GRPB:T.o}`,
+        color:b?GRPB:T.o,fontSize:gender?size*.5:size*.38,fontWeight:800,lineHeight:1,
+        display:'flex',alignItems:'center',justifyContent:'center'}}>
+      {gender?(b?'♂':'♀'):(b?'B':'A')}
+    </button>
+  );
+}
+/* Schalter bzw. Gruppen-Wahl unter der Formatwahl. */
+function MixOptions({format,mixed,setMixed,groupMode,setGroupMode}){
+  if(FORMATS[format]?.groups) return(
+    <div style={{marginTop:12}}>
+      <div style={{display:'flex',background:T.glassHi,borderRadius:30,padding:4,gap:4,
+        border:`1px solid ${T.glassLine}`}}>
+        {[{v:'gender',l:'Damen / Herren'},{v:'ab',l:'Gruppen A / B'}].map(o=>{
+          const on=(groupMode==='ab'?'ab':'gender')===o.v;
+          return(
+            <button key={o.v} onClick={()=>{buzz(5);setGroupMode(o.v);}} aria-pressed={on}
+              style={{flex:1,padding:'10px',borderRadius:20,border:'none',cursor:'pointer',
+                background:on?T.t1:'transparent',color:on?'#000':T.t1,fontSize:13,fontWeight:on?800:600}}>
+              {o.l}
+            </button>);
+        })}
+      </div>
+      <div style={{color:T.t3,fontSize:12,lineHeight:1.55,marginTop:8}}>
+        {groupMode==='ab'
+          ?'Zwei freie Gruppen, z. B. stark/schwach — jedes Team bekommt eine Person aus A und eine aus B.'
+          :'Jedes Team eine Dame und ein Herr — das Geschlecht stellst du per Knopf neben dem Namen ein.'}
+      </div>
+    </div>
+  );
+  if(!MIXED_FORMATS.includes(format)) return null;
+  return(
+    <button onClick={()=>{buzz(6);setMixed(!mixed);}} role="switch" aria-checked={!!mixed}
+      style={{...GLASS,width:'100%',marginTop:12,borderRadius:18,padding:'13px 14px',cursor:'pointer',
+        display:'flex',alignItems:'center',gap:12,textAlign:'left',color:T.t1,
+        border:`1.5px solid ${mixed?T.o:T.glassLine}`}}>
+      <span style={{display:'flex',gap:2,fontSize:18,fontWeight:800,lineHeight:1,flexShrink:0}}>
+        <span style={{color:T.o}}>♀</span><span style={{color:GRPB}}>♂</span>
+      </span>
+      <span style={{flex:1,minWidth:0}}>
+        <span style={{display:'block',fontWeight:700,fontSize:14.5}}>Mixed</span>
+        <span style={{display:'block',color:T.t3,fontSize:12,lineHeight:1.45,marginTop:2}}>
+          Jedes Team eine Dame und ein Herr — Geschlecht per Knopf neben dem Namen.</span>
+      </span>
+      <span aria-hidden="true" style={{width:44,height:26,borderRadius:13,flexShrink:0,position:'relative',
+        background:mixed?T.o:T.glassLine,transition:'background .2s'}}>
+        <span style={{position:'absolute',top:3,left:mixed?21:3,width:20,height:20,borderRadius:'50%',
+          background:'#fff',transition:'left .2s var(--ease-out-soft)'}}/>
+      </span>
+    </button>
+  );
+}
+/* Welcher Court ist der King Court? Eine Pille je Court. */
+function KingCourtPicker({numCourts,courtNames,kingCourt,setKingCourt}){
+  const k=Math.min(kingCourt||0,Math.max(0,numCourts-1));
+  return(
+    <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+      {Array.from({length:Math.max(1,numCourts)},(_,i)=>(
+        <button key={i} onClick={()=>{buzz(5);setKingCourt(i);}} aria-pressed={k===i}
+          style={{padding:'9px 15px',borderRadius:999,cursor:'pointer',fontSize:13.5,
+            fontWeight:k===i?800:600,whiteSpace:'nowrap',
+            background:k===i?T.t1:T.glassHi,color:k===i?'#000':T.t1,
+            border:`1px solid ${k===i?T.t1:T.glassLine}`}}>
+          {k===i?'♛ ':''}{courtLabel(courtNames,i)}
+        </button>
+      ))}
+    </div>
+  );
+}
+/* Wertung bei King of the Court: keine Wahl, sondern Erklaerung plus
+   die Wahl des King Courts. */
+function KingCourtWertung({numCourts,courtNames,kingCourt,setKingCourt}){
+  return(<>
+    <div style={{...GLASS,borderRadius:20,padding:'16px 16px 14px',marginBottom:14,
+      border:`1.5px solid ${T.o}`,boxShadow:`0 0 22px var(--oGlow), ${GLASS.boxShadow}`}}>
+      <div style={{fontFamily:T.fontSerif,color:T.t1,fontSize:21,fontWeight:700}}>Position auf dem Court</div>
+      <div style={{color:T.t3,fontSize:12.5,lineHeight:1.55,marginTop:4}}>
+        Keine Punkte, keine Siege: es gewinnt das Team, das in der letzten Runde auf dem King Court
+        gewinnt. Dahinter zählt die Position — Verlierer King Court, Sieger des nächsten Courts und so weiter.
+      </div>
+    </div>
+    <div style={{color:T.t2,fontSize:12.5,fontWeight:700,margin:'2px 0 8px'}}>Welcher Court ist der King Court?</div>
+    <KingCourtPicker numCourts={numCourts} courtNames={courtNames} kingCourt={kingCourt} setKingCourt={setKingCourt}/>
+    {numCourts>1&&(
+      <div style={{color:T.t4,fontSize:11.5,lineHeight:1.55,marginTop:8}}>
+        Wer dort gewinnt, bleibt; wer verliert, steigt ab. Die übrigen Courts folgen in ihrer Reihenfolge.
+      </div>
+    )}
+  </>);
+}
+
 function TournamentWizard({onClose,onFinish,canStart,entrance=true,
   format,setFormat,winMode,setWinMode,name,setName,cover,setCover,
   players,addPlayer,addPlayerNamed,addScannedPlayers,removePlayer,renamePlayer,setPlayerGroup,
@@ -9027,7 +9165,8 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
   layout,layoutSel,setLayoutSel,moveCourtTo,rotateCourtAt,
   startTime,setStartTime,endTime,setEndTime,roundPrio,setRoundPrio,
   roundDur,setRoundDur,pauseMode,setPauseMode,pausePts,setPausePts,
-  suggest,pauseStats,nameHistory}){
+  suggest,pauseStats,nameHistory,
+  mixed,setMixed,groupMode,setGroupMode,kingCourt,setKingCourt}){
   const[step,setStep]=useState(0);
   const inputRefs=useRef({});
   const plIn=useFlyIn(players.map(p=>p.id),step);
@@ -9059,10 +9198,11 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
   const wGrpA=players.filter(p=>(p.group||'A')!=='B').length;
   const wGrpB=players.length-wGrpA;
   const wTeamOk=!meta.team||players.length%2===0;
-  const wGroupsOk=!meta.groups||(wGrpA>=2&&wGrpB>=2);
+  const wMix=isMixedFmt(format,mixed), wGender=grpGender(format,groupMode);
+  const wGroupsOk=!wMix||(wGrpA>=2&&wGrpB>=2);
   // Einzel-Court-Flip nur für Americano/Mexicano (wie im Formular).
   const wCanSingles=format==='americano'||format==='mexicano';
-  const GRPB=PCOLS[1]; // Gruppe-B-Farbe (aus der Spieler-Palette)
+  // GRPB (Gruppe-B-Farbe) steht jetzt auf Modulebene bei GroupBtn.
   const valid=[true,players.length>=4&&namesOk&&wTeamOk&&wGroupsOk,
     true,true,true,true,canStart][step];
   const next=()=>{if(!valid)return;buzz(6);setStep(s=>Math.min(s+1,6));};
@@ -9107,7 +9247,7 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
 
   // Zusammenfassungs-Zeilen (Schritt 6) — [Label, Wert, Ziel-Schritt].
   const fmtLabel=meta.name;
-  const wmLabel=winMode==='wins'?'Siege':'Punkte';
+  const wmLabel=format==='kingofcourt'?`Position · King: ${courtLabel(courtNames,Math.min(kingCourt||0,numCourts-1))}`:winMode==='wins'?'Siege':'Punkte';
   /* Spanne des Zeitfensters — die Uhrzeiten allein sagen nicht, wie
      lange der Abend ist, und genau danach fragt man hier. Ueber
      Mitternacht wird gewrappt wie in windowMin. */
@@ -9121,14 +9261,14 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
     return `${Number.isInteger(h)?h:h.toFixed(1).replace('.',',')} Std`;
   })();
   const rows=[
-    ['Format',fmtLabel,0],
+    ['Format',fmtLabel+(MIXED_FORMATS.includes(format)&&mixed?' · Mixed':''),0],
     ['Spieler',String(players.length),1],
     ['Courts',String(numCourts),2],
     ['Zeit',startTime&&endTime?`${startTime}–${endTime}${wSpan?`  ·  ${wSpan}`:''}`:'offen',3],
     ['Runden',`${roundDur} Min`,4],
-    ['Pausen',pauseMode==='none'?'ohne Ausgleich'
+    ...(format==='kingofcourt'?[]:[['Pausen',pauseMode==='none'?'ohne Ausgleich'
       :pauseMode==='fixed'?`${pausePts} Punkt${pausePts===1?'':'e'} je Pause`
-      :'mit Ausgleich',4],
+      :'mit Ausgleich',4]]),
     ['Wertung',wmLabel,5],
     ...(name.trim()?[['Name',name.trim(),5]]:[]),
   ];
@@ -9212,6 +9352,8 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
               );
             })}
             </div>
+            <MixOptions format={format} mixed={mixed} setMixed={setMixed}
+              groupMode={groupMode} setGroupMode={setGroupMode}/>
           </>)}
 
           {step===1&&(<>
@@ -9308,16 +9450,7 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
                       outline:'none',boxSizing:'border-box',
                       transition:'border-color .18s'}}/>
                 </div>
-                {meta.groups&&(
-                  <button onClick={()=>setPlayerGroup(p.id,(p.group||'A')==='B'?'A':'B')}
-                    aria-label="Gruppe wechseln" title="Gruppe A/B wechseln"
-                    style={{...stepBtn,width:34,height:34,fontSize:13,
-                      background:(p.group||'A')==='B'?rgba(GRPB,0.16):T.oSoft,
-                      border:`1.5px solid ${(p.group||'A')==='B'?GRPB:T.o}`,
-                      color:(p.group||'A')==='B'?GRPB:T.o}}>
-                    {(p.group||'A')==='B'?'B':'A'}
-                  </button>
-                )}
+                {wMix&&<GroupBtn p={p} gender={wGender} onToggle={setPlayerGroup}/>}
                 {players.length>4&&(
                   <button onClick={()=>dropPlayer(p.id)} aria-label="Spieler entfernen"
                     style={{...stepBtn,width:34,height:34,color:T.t3}}>×</button>
@@ -9352,13 +9485,14 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
               </div>
             )}
             {/* Mixicano: Gruppen-Zähler + Anleitung */}
-            {meta.groups&&(
+            {wMix&&(
               <div style={{marginTop:14,padding:'10px 14px',borderRadius:12,background:T.glassHi,
                 border:`1px solid ${T.glassLine}`,color:T.t3,fontSize:12,lineHeight:1.55}}>
-                Gruppen: <span style={{color:T.o,fontWeight:800}}>A ×{wGrpA}</span>
-                {', '}<span style={{color:GRPB,fontWeight:800}}>B ×{wGrpB}</span>
-                {!wGroupsOk&&<span style={{color:'#FF6B6B',fontWeight:600}}> — mind. 2 pro Gruppe nötig.</span>}
-                {' '}Jedes Team = 1×A + 1×B (z. B. Damen/Herren) — per Knopf neben dem Namen.
+                {wGender?'Mixed: ':'Gruppen: '}
+                <span style={{color:T.o,fontWeight:800}}>{wGender?'♀ Damen':'A'} ×{wGrpA}</span>
+                {', '}<span style={{color:GRPB,fontWeight:800}}>{wGender?'♂ Herren':'B'} ×{wGrpB}</span>
+                {!wGroupsOk&&<span style={{color:'#FF6B6B',fontWeight:600}}> — mind. 2 pro {wGender?'Seite':'Gruppe'} nötig.</span>}
+                {' '}{wGender?'Jedes Team = eine Dame + ein Herr':'Jedes Team = 1×A + 1×B'} — per Knopf neben dem Namen.
               </div>
             )}
           </>)}
@@ -9474,6 +9608,9 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
                 :'Weniger, dafür längere Runden — dann trifft nicht jede:r auf jeden.'}
             </div>
 
+            {/* King of the Court wertet die Position — Pausen-Ausgleich
+                gibt es dort nicht. */}
+            {format!=='kingofcourt'&&(<>
             {labelRow(<PauseIcon size={13}/>,'Wenn jemand pausiert')}
             <div style={{display:'flex',gap:8,marginBottom:8}}>
               <button onClick={()=>setPauseMode('mean')} style={chip(pauseMode==='mean')}>
@@ -9528,6 +9665,7 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
                     ?'Die untere Tabellenhälfte bekommt +1 Sieg je Pause gutgeschrieben — niemand fällt durch eine erzwungene Pause weiter zurück.'
                     :'Pausierende bekommen den aufgerundeten Rundenmittelwert gutgeschrieben — niemand wird durch eine erzwungene Pause benachteiligt.')}
             </div>
+            </>)}
             {numCourts*4>=players.length&&(
               <div style={{color:T.t4,fontSize:11.5,lineHeight:1.55,marginTop:12}}>
                 Bei {players.length} Spieler{players.length===1?'':'n'} auf {numCourts} Court
@@ -9538,7 +9676,10 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
 
           {step===5&&(<>
             <div style={stepTitle}>Wie wird gewertet?</div>
-            <div style={stepSub}>Bestimmt, wonach das Leaderboard sortiert.</div>
+            <div style={stepSub}>{format==='kingofcourt'?'Bei King of the Court entscheidet der King Court.'
+              :'Bestimmt, wonach das Leaderboard sortiert.'}</div>
+            {format==='kingofcourt'?<KingCourtWertung numCourts={numCourts} courtNames={courtNames}
+              kingCourt={kingCourt} setKingCourt={setKingCourt}/>:(<>
             <button onClick={()=>setWinMode('points')}
               style={{...card(winMode==='points'),position:'relative',overflow:'hidden',minHeight:112}}>
               <WinModeDeco kind="points" on={winMode==='points'}/>
@@ -9566,6 +9707,7 @@ function TournamentWizard({onClose,onFinish,canStart,entrance=true,
                 border:`1.5px solid ${winMode==='wins'?T.o:T.glassLine}`,background:winMode==='wins'?T.o:'transparent',
                 boxShadow:winMode==='wins'?`inset 0 0 0 3px ${T.bg}`:'none'}}/>
             </button>
+            </>)}
             <div style={{height:18}}/>
             {labelRow(<TrophyIcon size={13} color="currentColor"/>,'Turniername (optional)')}
             <input value={name} onChange={e=>setName(e.target.value)} maxLength={40}
@@ -9687,7 +9829,15 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
     {id:3,name:'Spieler 4',color:PCOLS[3]},
   ]);
   const[format,setFormat]=useState(seed?.format||'americano');
-  const[winMode,setWinMode]=useState(seed?.winMode||'points');
+  // King of the Court wertet immer nach Position — der Punkte/Siege-
+  // Schalter bleibt fuer den Fall stehen, dass das Format wechselt.
+  const[winMode,setWinMode]=useState(seed?.winMode&&seed.winMode!=='position'?seed.winMode:'points');
+  const effWin=format==='kingofcourt'?'position':winMode;
+  /* Mixed (Americano, King of the Court) und die Gruppen-Art beim
+     Mixicano. Alte Mixicano-Turniere ohne groupMode waren A/B. */
+  const[mixed,setMixed]=useState(!!seed?.mixed);
+  const[groupMode,setGroupMode]=useState(seed?.groupMode||(seed?.format==='mixicano'?'ab':'gender'));
+  const[kingCourt,setKingCourt]=useState(seed?.kingCourt||0);
   const[numCourts,setNumCourts]=useState(seed?.numCourts||1);
   const[roundDur,setRoundDur]=useState(seed?.roundDurationMin||10);
   /* Der Name kommt auch aus der Vorlage: ein wiederkehrendes Format
@@ -9716,7 +9866,7 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
   // brauchen 4er-Courts, dort ist der Flip ausgeblendet + wirkungslos.
   const[courtSingles,setCourtSingles]=useState(seed?.courtSingles||[]);
   const toggleCourtSingle=i=>setCourtSingles(a=>{const n=[...a];n[i]=!n[i];return n;});
-  const canSingles=format==='americano'||format==='mexicano';
+  const canSingles=(format==='americano'&&!mixed)||format==='mexicano';
   const singles=canSingles?courtSingles:[];
   /* Anordnung der Plaetze auf der Anlage. Roh gespeichert, aber immer
      normalisiert benutzt — so ueberlebt sie jede Aenderung der
@@ -9742,7 +9892,12 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
     return name.trim()!==(saved.name||'')
       ||(cover||null)!==(saved.cover||null)
       ||format!==saved.format
-      ||winMode!==(saved.winMode||'points')
+      ||effWin!==(saved.winMode||'points')
+      ||JSON.stringify({mixed:MIXED_FORMATS.includes(format)&&!!mixed,
+        groupMode:FORMATS[format]?.groups?(groupMode==='ab'?'ab':'gender'):undefined,
+        kingCourt:format==='kingofcourt'?Math.min(kingCourt||0,Math.max(0,numCourts-1)):undefined})!==JSON.stringify({mixed:!!saved.mixed&&MIXED_FORMATS.includes(saved.format),
+        groupMode:FORMATS[saved.format]?.groups?(saved.groupMode==='ab'?'ab':saved.groupMode?'gender':'ab'):undefined,
+        kingCourt:saved.format==='kingofcourt'?(saved.kingCourt||0):undefined})
       ||pauseMode!==(saved.pauseMode||'mean')
       ||pausePts!==(saved.pausePts??10)
       ||numCourts!==(saved.numCourts||1)
@@ -9754,7 +9909,7 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
       ||JSON.stringify(trim(courtSingles))!==JSON.stringify(trim(saved.courtSingles))
       ||JSON.stringify(layout)!==JSON.stringify(normLayout(saved.courtLayout,saved.numCourts||1))
       ||roster(players)!==roster(saved.players);
-  },[isEdit,saved,name,format,winMode,pauseMode,pausePts,numCourts,roundDur,
+  },[isEdit,saved,name,format,winMode,effWin,mixed,groupMode,kingCourt,pauseMode,pausePts,numCourts,roundDur,
      startTime,endTime,roundPrio,courtNames,courtSingles,layout,players]);
   /* Turnier-Assistent (gefuehrter Setup) — nur im Lokal-Modus, und
      seit er der Standard ist: er geht bei einem FRISCHEN Turnier von
@@ -9822,7 +9977,13 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
   const grpA=players.filter(p=>(p.group||'A')!=='B').length;
   const grpB=players.length-grpA;
   const teamOk=!fmtMeta.team||players.length%2===0;
-  const groupsOk=!fmtMeta.groups||(grpA>=2&&grpB>=2);
+  const isMix=isMixedFmt(format,mixed), gender=grpGender(format,groupMode);
+  const groupsOk=!isMix||(grpA>=2&&grpB>=2);
+  const kCourt=Math.min(kingCourt||0,Math.max(0,numCourts-1));
+  /* Was zusaetzlich am Turnier haengt — Start, Entwurf, Bearbeiten. */
+  const extraOut=()=>({mixed:MIXED_FORMATS.includes(format)&&!!mixed,
+    groupMode:FORMATS[format]?.groups?(groupMode==='ab'?'ab':'gender'):undefined,
+    kingCourt:format==='kingofcourt'?kCourt:undefined});
   // Courts sind FREI wählbar, unabhängig von der Spielerzahl — der
   // Host kennt seine Halle. Die Runden-Generatoren kappen intern
   // sicher (Americano floor(P/4), Mixicano min(A,B)/2, …): über-
@@ -9974,13 +10135,13 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
   // Format bekommen Spieler ohne Gruppe alternierend A/B zugewiesen.
   const setPlayerGroup=(id,g)=>setPlayers(p=>p.map(x=>x.id===id?{...x,group:g}:x));
   useEffect(()=>{
-    if(!FORMATS[format]?.groups) return;
+    if(!isMix) return;
     setPlayers(p=>{
       let changed=false;
       const n=p.map((x,i)=>{if(x.group)return x;changed=true;return {...x,group:i%2?'B':'A'};});
       return changed?n:p;
     });
-  },[format]);
+  },[isMix,players.length]);
   // Welcher Spieler hat gerade den Stil-Picker offen (id | null).
   const[stylePickerFor,setStylePickerFor]=useState(null);
 
@@ -9993,9 +10154,9 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
     const hist=lsGet('ritmo_player_history',[]);
     const cur=players.map(p=>(p.name||'').trim()).filter(n=>n&&!/^Spieler \d+$/i.test(n));
     lsSet('ritmo_player_history',[...new Set([...cur,...hist])].slice(0,24));
-    const lb=calcLeaderboard(players,[],winMode,pauseMode,pausePts);
+    const lb=calcLeaderboard(players,[],effWin,pauseMode,pausePts);
     const r0=genRound(format,players,{leaderboard:lb,maxCourts:numCourts,singles,
-      meetLog:meetLogFor(saved?.id)});
+      meetLog:meetLogFor(saved?.id),...extraOut()});
     if(!r0) return; // defensiv — kann bei gültigem canStart nicht passieren
     onStart({
       // id/createdAt durchreichen, falls aus einem Entwurf gestartet —
@@ -10004,7 +10165,7 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
       id:saved?.id,createdAt:saved?.createdAt,
       name:name.trim()||('Turnier '+new Date().toLocaleDateString('de-DE')),
       cover,startTime,endTime,roundPrio,teams:teamsOut(),
-      players,format,winMode,pauseMode,pausePts,
+      players,format,winMode:effWin,pauseMode,pausePts,...extraOut(),
       numCourts,courtNames,courtSingles:singles,courtLayout:layout,
       roundDurationMin:roundDur,
       rounds:[r0],
@@ -10213,8 +10374,9 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
           <div style={{color:T.t3,fontSize:12,lineHeight:1.6,marginTop:12,fontWeight:500}}>
             {fmtMeta.short}
             {fmtMeta.team&&' Feste Teams — unten trägst du sie als Paare ein.'}
-            {fmtMeta.groups&&' Gruppen per A/B-Knopf neben den Namen zuweisen (z. B. Damen/Herren).'}
           </div>
+          {mode!=='online'&&<MixOptions format={format} mixed={mixed} setMixed={setMixed}
+            groupMode={groupMode} setGroupMode={setGroupMode}/>}
           {/* Kurzregeln — wachsen in die Karte hinein statt in ein
               eigenes Overlay: der Formatwechsel bleibt einen Tipp weit
               entfernt, während man liest. */}
@@ -10240,6 +10402,8 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
         {/* Sieger-Modus */}
         <div style={{...GLASS,borderRadius:20,padding:'18px'}}>
           <div style={{fontFamily:T.fontSerif,color:T.t1,fontSize:21,fontWeight:700,marginBottom:12}}>Sieger-Modus</div>
+          {format==='kingofcourt'?<KingCourtWertung numCourts={numCourts} courtNames={courtNames}
+            kingCourt={kingCourt} setKingCourt={setKingCourt}/>:(<>
           <div style={{display:'flex',background:T.glassHi,borderRadius:30,padding:4,gap:4,
             border:`1px solid ${T.glassLine}`}}>
             {[{v:'points',l:'Höchste Punkte'},{v:'wins',l:'Meiste Siege'}].map(o=>(
@@ -10311,6 +10475,7 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
                   ?'Die untere Tabellenhälfte bekommt +1 Sieg je Pause.'
                   :'Pausierende bekommen den aufgerundeten Rundenmittelwert gutgeschrieben.')}
           </div>
+          </>)}
         </div>
 
         {/* Zeitfenster (nur lokal) — Start/End-Uhrzeit → Rundenzeit-Vorschlag. */}
@@ -10615,17 +10780,7 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
                   ?<ArchetypeGlyph type={p.style} active color={PADEL_STYLES[p.style].accent} size={20}/>
                   :<DNAIcon size={16} color={T.t3}/>}
               </button>
-              {fmtMeta.groups&&(
-                <button onClick={()=>setPlayerGroup(p.id,(p.group||'A')==='B'?'A':'B')}
-                  aria-label="Gruppe wechseln" title="Gruppe A/B wechseln"
-                  style={{width:26,height:26,borderRadius:9,flexShrink:0,cursor:'pointer',
-                    background:(p.group||'A')==='B'?rgba(PCOLS[1],0.16):T.oSoft,
-                    border:`1.5px solid ${(p.group||'A')==='B'?PCOLS[1]:T.o}`,
-                    color:(p.group||'A')==='B'?PCOLS[1]:T.o,fontSize:11,fontWeight:900,
-                    display:'flex',alignItems:'center',justifyContent:'center',lineHeight:1}}>
-                  {(p.group||'A')==='B'?'B':'A'}
-                </button>
-              )}
+              {isMix&&<GroupBtn p={p} gender={gender} onToggle={setPlayerGroup} size={30}/>}
               {players.length>4&&(
                 <button onClick={()=>removePlayer(p.id)}
                   style={{width:22,height:22,borderRadius:'50%',background:T.t4,border:'none',
@@ -10639,7 +10794,7 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
             <div style={{color:T.r,fontSize:11,marginTop:10,paddingBottom:6,fontWeight:500}}>
               {players.length<4?'Mindestens 4 Spieler nötig'
                 :!teamOk?`Team ${Math.ceil(players.length/2)} fehlt noch ein Partner.`
-                :`Mixicano braucht mind. 2 pro Gruppe (aktuell A ×${grpA}, B ×${grpB}).`}
+                :gender?`Mixed braucht mind. 2 Damen und 2 Herren (aktuell ♀ ×${grpA}, ♂ ×${grpB}).`:`Mixicano braucht mind. 2 pro Gruppe (aktuell A ×${grpA}, B ×${grpB}).`}
             </div>
           )}
           {/* Screenshot-Scan — Namen aus WhatsApp-Liste, Platzbuchung
@@ -10706,7 +10861,7 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
           onClick:()=>onSaveDraft?.({
             id:saved?.id,createdAt:saved?.createdAt,
             name:name.trim(),cover,startTime,endTime,roundPrio,teams:teamsOut(),
-            players,format,winMode,pauseMode,pausePts,numCourts,roundDurationMin:roundDur,courtNames,courtSingles,
+            players,format,winMode:effWin,pauseMode,pausePts,...extraOut(),numCourts,roundDurationMin:roundDur,courtNames,courtSingles,
             courtLayout:layout,
           }),
           style:{width:56,height:56,background:T.glassHi,border:`1px solid ${T.glassLine}`,color:T.t1},
@@ -10721,7 +10876,7 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
           if(isEdit){
             // Änderungen am laufenden Turnier → erst fragen, ob sie für
             // die aktuelle oder die nächste Runde wirksam werden.
-            setEditScopePrompt({players,format,winMode,pauseMode,pausePts,numCourts,roundDurationMin:roundDur,
+            setEditScopePrompt({players,format,winMode:effWin,pauseMode,pausePts,...extraOut(),numCourts,roundDurationMin:roundDur,
               name:name.trim(),cover,startTime,endTime,roundPrio,courtNames,courtSingles:singles,
               courtLayout:layout,teams:teamsOut()});
             return;
@@ -10760,6 +10915,8 @@ function TournamentSetup({nav,onHome,onStart,onSave,onSaveDraft,onCancelEdit,sav
       {/* Turnier-Assistent — Vollbild-Overlay über dem Formular. */}
       {wizardOpen&&(
         <TournamentWizard
+          mixed={mixed} setMixed={setMixed} groupMode={groupMode} setGroupMode={setGroupMode}
+          kingCourt={kingCourt} setKingCourt={setKingCourt}
           entrance={!autoWiz.current}
           onClose={()=>{autoWiz.current=false;setWizardOpen(false);}}
           onFinish={()=>{setWizardOpen(false);startLocal();}}
@@ -11319,9 +11476,7 @@ function TournamentParticipantView({session,participantId,pin}){
   // Inhalt wie TournamentLeaderboard für die lokale Variante.
   if(ts.finished&&ts.players&&ts.rounds){
     const lb=calcLeaderboard(ts.players,ts.rounds,ts.winMode||'points',ts.pauseMode,ts.pausePts);
-    const sortedLb=lb.sort((a,b)=>ts.winMode==='points'
-      ?b.totalPts-a.totalPts||b.totalWins-a.totalWins
-      :b.totalWins-a.totalWins||b.totalPts-a.totalPts);
+    const sortedLb=lb.sort(lbCompare(ts.winMode||'points'));
     const winner=sortedLb[0];
     const myRow=sortedLb.find(p=>{
       // Match by sessionParticipantId, fall back to name.
@@ -11337,10 +11492,11 @@ function TournamentParticipantView({session,participantId,pin}){
           lineHeight:1,marginBottom:9}}>Turnier beendet</div>
         <div style={{marginBottom:8,display:'flex',justifyContent:'center'}}><MedalIcon size={50} rank={1}/></div>
         <div style={{fontSize:24,fontWeight:800,color:T.t1,letterSpacing:-.3}}>
-          {winner?.name||'?'}
+          {winnerName(ts,winner)||'?'}
         </div>
         <div style={{fontSize:16,color:T.o,fontWeight:700,marginTop:4}}>
-          {ts.winMode==='wins'?`${winner?.totalWins??0} Siege`:`${winner?.totalPts??0} Punkte`}
+          {ts.winMode==='position'?'King Court gewonnen'
+            :ts.winMode==='wins'?`${winner?.totalWins??0} Siege`:`${winner?.totalPts??0} Punkte`}
         </div>
         {myRow&&myRank&&winner&&myRow.id!==winner.id&&(
           <div style={{marginTop:14,padding:'8px 12px',background:T.card2,
@@ -11360,9 +11516,7 @@ function TournamentParticipantView({session,participantId,pin}){
               suffix={isMe?' (Du)':''} highlight={isMe}
               wins={p.wins} losses={p.losses} pauses={p.sitOut}
               last={i===sortedLb.length-1}>
-              <LbScore lead={i===0} value={ts.winMode==='wins'?p.totalWins:p.totalPts}
-                unit={ts.winMode==='wins'?'Siege':'Punkte'}
-                bonus={ts.winMode==='wins'?p.bonusWins:p.bonusPts}/>
+              <LbScore lead={i===0} {...lbShow(ts,p)}/>
             </LbRow>
           );
         })}
@@ -11696,9 +11850,7 @@ function extractPinFromScan(text){
      nach 3 s, F oder der Knopf oben rechts schaltet Vollbild.
 ═══════════════════════════════════════════════════════════════ */
 const DSP_NOW_MS=14000, DSP_NEXT_MS=7000, DSP_PAGE_MS=8000;
-const dspSort=(lb,mode)=>lb.sort((a,b)=>mode==='wins'
-  ?b.totalWins-a.totalWins||b.totalPts-a.totalPts
-  :b.totalPts-a.totalPts||b.totalWins-a.totalWins);
+const dspSort=(lb,mode)=>lb.sort(lbCompare(mode||'points'));
 const dspTime=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 
 function TournamentDisplay({pin}){
@@ -11785,7 +11937,7 @@ function TournamentDisplay({pin}){
   const lb=useMemo(()=>ts?.players&&ts?.rounds
     ?dspSort(calcLeaderboard(ts.players,ts.finished?ts.rounds:ts.rounds.slice(0,cur),
       ts.winMode||'points',ts.pauseMode,ts.pausePts),ts.winMode):[],[ts,cur]);
-  const isWins=ts?.winMode==='wins';
+  const isWins=ts?.winMode==='wins', isPos=ts?.winMode==='position';
 
   /* Tabelle in Seiten, wenn sie nicht in die Spalte passt */
   const listRef=useRef(null);
@@ -11844,7 +11996,7 @@ function TournamentDisplay({pin}){
 
   /* ── Endstand ── */
   if(ts.finished){
-    const w=lb[0];
+    const w=lb[0], wn=winnerName(ts,w);
     const cols=lb.length>8?2:1, per=Math.ceil(Math.min(lb.length,16)/cols);
     return wrap(
       <div style={{position:'absolute',inset:0,display:'flex',flexDirection:tall?'column':'row',
@@ -11853,11 +12005,11 @@ function TournamentDisplay({pin}){
           <img src={`${getAssetBase()}assets/ritmo-lettering.png`} alt="RITMO" draggable={false}
             style={{height:u(36),marginBottom:u(70)}}/>
           <div style={kick(T.o,17)}>Sieger</div>
-          <div style={{...HEAD_SERIF,fontSize:u((w?.name||'').length>7?150:190),marginTop:u(24),
+          <div style={{...HEAD_SERIF,fontSize:u(wn.length>14?100:wn.length>7?150:190),marginTop:u(24),
             whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>
-            {w?.name||'–'}<span style={{color:T.o}}>.</span></div>
+            {wn||'–'}<span style={{color:T.o}}>.</span></div>
           <div className="txt" style={{color:T.t2,fontSize:u(30),fontStyle:'italic',marginTop:u(26),lineHeight:1.35}}>
-            {winLine(ts.id??ts.name,w?.name)}</div>
+            {winLine(ts.id??ts.name,wn)}</div>
           <div style={{...kick(T.t3,13),marginTop:u(50)}}>Endstand</div>
           <div style={{fontFamily:T.fontSerif,fontWeight:700,fontSize:u(34),marginTop:u(12)}}>{ts.name||fmt}</div>
         </div>
@@ -11871,7 +12023,7 @@ function TournamentDisplay({pin}){
                 color:i<3?LB_MEDAL[i]:T.t3}}>{i+1}</span>
               <span style={{flex:1,minWidth:0,fontSize:u(28),fontWeight:600,whiteSpace:'nowrap',
                 overflow:'hidden',textOverflow:'ellipsis'}}>{p.name}</span>
-              <span style={{...num,fontSize:u(36),color:i===0?T.o:T.t1}}>{isWins?p.totalWins:p.totalPts}</span>
+              <span style={{...num,fontSize:u(isPos?24:36),color:i===0?T.o:T.t1,whiteSpace:'nowrap'}}>{lbShow(ts,p).value}</span>
             </div>))}
         </div>
       </div>);
@@ -11987,13 +12139,13 @@ function TournamentDisplay({pin}){
                 <div style={{color:T.t3,fontSize:u(15),marginTop:u(3),fontVariantNumeric:'tabular-nums'}}>
                   {p.wins} S · {p.losses} N · {p.sitOut} P</div>
               </div>
-              <span style={{...num,fontSize:u(36),color:i===0&&cur>0?T.o:T.t1}}>
-                {isWins?p.totalWins:p.totalPts}</span>
+              <span style={{...num,fontSize:u(isPos?22:36),color:i===0&&cur>0?T.o:T.t1,whiteSpace:'nowrap'}}>
+                {lbShow(ts,p).value}</span>
             </div>);})}
         </div>
       </div>
       <div style={{color:T.t3,fontSize:u(14),padding:`${u(8)}px 0 ${u(4)}px`,textAlign:'right'}}>
-        {isWins?'Siege':'Punkte'} · gewertet bis Runde {cur}</div>
+        {isPos?'Court-Position':isWins?'Siege':'Punkte'} · gewertet bis Runde {cur}</div>
     </div>);
 
   const join=live&&(
@@ -13274,6 +13426,15 @@ function TournamentCourtCard({court,courtIndex,courtName,playerById,numOf,onScor
               1V1
             </div>
           )}
+          {/* King of the Court: Stufe 0 ist der Thron. Die Partie traegt
+              ihre Stufe (`lvl`) — nur dort steht die Krone. */}
+          {court.lvl===0&&(
+            <div style={{padding:'4px 9px',borderRadius:999,background:T.oSoft,
+              border:`1px solid ${T.o}`,color:T.o,fontFamily:T.fontDisplay,fontSize:9.5,
+              letterSpacing:1.6,whiteSpace:'nowrap'}}>
+              King
+            </div>
+          )}
         </div>
         <div style={{display:'flex',alignItems:'center',gap:8}}>
           {done?(
@@ -13902,9 +14063,7 @@ function EndReviewSheet({tourney,onClose,onHistory,onConfirm}){
   // steht gleich auch dort. Alles andere wäre eine Vorschau, der man
   // nicht trauen kann.
   const lb=calcLeaderboard(tourney.players,tourney.rounds,tourney.winMode,tourney.pauseMode,tourney.pausePts);
-  const sorted=[...lb].sort((a,b)=>tourney.winMode==='points'
-    ?b.totalPts-a.totalPts||b.totalWins-a.totalWins
-    :b.totalWins-a.totalWins||b.totalPts-a.totalPts);
+  const sorted=[...lb].sort(lbCompare(tourney.winMode));
 
   const open=[];      // {ri, ci, court} — bestätigt fehlt
   let counted=0;      // Matches, die in die Wertung gehen
@@ -14096,9 +14255,7 @@ function EndReviewSheet({tourney,onClose,onHistory,onConfirm}){
               <LbRow key={p.id} rank={i+1} name={p.name}
                 wins={p.wins} losses={p.losses} pauses={p.sitOut}
                 last={i===Math.min(5,sorted.length)-1&&sorted.length<=5}>
-                <LbScore lead={i===0} value={tourney.winMode==='wins'?p.totalWins:p.totalPts}
-                  unit={tourney.winMode==='wins'?'Siege':'Punkte'}
-                  bonus={tourney.winMode==='wins'?p.bonusWins:p.bonusPts}/>
+                <LbScore lead={i===0} {...lbShow(tourney,p)}/>
               </LbRow>
             ))}
             {sorted.length>5&&(
@@ -14798,7 +14955,7 @@ function TournamentPlay({tourney,setTourney,onHome,nav,ringId='ritmo',onEdit,onM
     if(tourney.nextPreview?.forRound===tourney.current) return;
     const pv=genRound(tourney.format,tourney.players,
       {history:tourney.rounds,maxCourts:tourney.numCourts,singles:tourney.courtSingles,
-       meetLog:meetLogFor(tourney.id)});
+       meetLog:meetLogFor(tourney.id),mixed:tourney.mixed,kingCourt:tourney.kingCourt});
     setTourney(t=>({...t,nextPreview:pv?{forRound:t.current,round:pv}:null}));
   },[previewable,tourney.current,tourney.rounds.length,tourney.finished,rawRound]);  // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -14825,10 +14982,10 @@ function TournamentPlay({tourney,setTourney,onHome,nav,ringId='ritmo',onEdit,onM
     let newR=pre;
     if(!newR){
       const lb=calcLeaderboard(t.players,t.rounds,t.winMode,t.pauseMode,t.pausePts);
-      const sortedLb=lb.sort((a,b)=>t.winMode==='points'?b.totalPts-a.totalPts:b.totalWins-a.totalWins);
+      const sortedLb=lb.sort(lbCompare(t.winMode));
       newR=genRound(t.format,t.players,
         {history:t.rounds,leaderboard:sortedLb,maxCourts:t.numCourts,singles:t.courtSingles,
-         meetLog:meetLogFor(t.id)});
+         meetLog:meetLogFor(t.id),mixed:t.mixed,kingCourt:t.kingCourt});
     }
     if(!newR){ endTournament(); return; }
     setTourney(tt=>({...tt,
@@ -14898,7 +15055,7 @@ function TournamentPlay({tourney,setTourney,onHome,nav,ringId='ritmo',onEdit,onM
   // schon beim Bestätigen einzelner Courts in der aktuellen Runde.
   const lbRounds=tourney.finished?tourney.rounds:tourney.rounds.slice(0,tourney.current);
   const lb=calcLeaderboard(tourney.players,lbRounds,tourney.winMode,tourney.pauseMode,tourney.pausePts);
-  const sortedLb=lb.sort((a,b)=>tourney.winMode==='points'?b.totalPts-a.totalPts||b.totalWins-a.totalWins:b.totalWins-a.totalWins||b.totalPts-a.totalPts);
+  const sortedLb=lb.sort(lbCompare(tourney.winMode));
   // Live nachgeschlagen, damit die offenen Modals immer den frischen
   // Court/Leaderboard-Eintrag bekommen (sonst stale nach setTourney).
   const editLineupCourt=editLineupCourtId!=null?round.courts.find(c=>c.id===editLineupCourtId):null;
@@ -15275,6 +15432,8 @@ function TournamentPlay({tourney,setTourney,onHome,nav,ringId='ritmo',onEdit,onM
                   {/* Die ganze Wertung ist der Knopf zum Anpassen — der Stift
                       allein war ein 12-px-Ziel. Er steht klein vor der Einheit,
                       neben der Zahl schob er sie aus der Flucht. */}
+                  {tourney.winMode==='position'?<span style={{display:'flex',flexDirection:'column',
+                    alignItems:'flex-end',gap:2}}><LbScore lead={i===0} {...lbShow(tourney,p)}/></span>:
                   <button onClick={()=>setEditPtsId(p.id)}
                     title="Punkte anpassen" aria-label={`Punkte von ${p.name} anpassen`}
                     style={{background:'none',border:'none',cursor:'pointer',
@@ -15285,7 +15444,7 @@ function TournamentPlay({tourney,setTourney,onHome,nav,ringId='ritmo',onEdit,onM
                         <EditIcon size={9} color={T.t4}/>{tourney.winMode==='wins'?'Siege':'Punkte'}</span>}
                       note={adj?'angepasst':null}
                       bonus={tourney.winMode==='wins'?p.bonusWins:p.bonusPts}/>
-                  </button>
+                  </button>}
                 </LbRow>
                 );
               })}
@@ -15562,11 +15721,11 @@ function TournamentLeaderboard({tourney,onHome,onNew,onSavePoints,onReopen}){
     finally{ setPdfBusy(false); }
   };
   const lb=calcLeaderboard(tourney.players,tourney.rounds,tourney.winMode,tourney.pauseMode,tourney.pausePts);
-  const sortedLb=lb.sort((a,b)=>tourney.winMode==='points'?b.totalPts-a.totalPts||b.totalWins-a.totalWins:b.totalWins-a.totalWins||b.totalPts-a.totalPts);
+  const sortedLb=lb.sort(lbCompare(tourney.winMode));
   /* Feste Teams: die Tabelle zaehlt Teams, und der Sieger ist ein Team. */
   const rows=isTeamFmt(tourney)?teamRows(tourney,sortedLb):sortedLb;
   const winner=rows[0];
-  const wName=winner?.team?winner.team.name:winner?.name;
+  const wName=winnerName(tourney,winner);
   const[tableOpen,setTableOpen]=useState(false);
   // Die Schlagzeile ist der Name — so gross, wie er in die Zeile passt.
   const nl=(wName||'').length;
@@ -15621,7 +15780,7 @@ function TournamentLeaderboard({tourney,onHome,onNew,onSavePoints,onReopen}){
           {[[winner?.totalPts,'Punkte'],[winner?.totalWins,'Siege'],[winner?.played,'Matches']].map(([v,l])=>(
             <div key={l} style={{flex:1,minWidth:0,padding:'12px 12px 11px',borderRadius:18,...GLASS}}>
               <div style={{fontSize:34,fontWeight:300,lineHeight:1,letterSpacing:-.5,
-                fontVariantNumeric:'tabular-nums',color:l===(tourney.winMode==='wins'?'Siege':'Punkte')?T.o:T.t1}}>{v??0}</div>
+                fontVariantNumeric:'tabular-nums',color:l===(tourney.winMode==='wins'?'Siege':tourney.winMode==='position'?'':'Punkte')?T.o:T.t1}}>{v??0}</div>
               <div style={{color:T.t2,fontSize:11.5,fontWeight:600,marginTop:6}}>{l}</div>
             </div>
           ))}
@@ -15668,6 +15827,8 @@ function TournamentLeaderboard({tourney,onHome,onNew,onSavePoints,onReopen}){
                   last={i===rows.length-1}>
                   {/* Wie im laufenden Turnier: die Wertung ist der Knopf zum
                       Anpassen — auch nach dem Abschluss. */}
+                  {tourney.winMode==='position'?<span style={{display:'flex',flexDirection:'column',
+                    alignItems:'flex-end',gap:2}}><LbScore lead={i===0} {...lbShow(tourney,p)}/></span>:
                   <button onClick={()=>onSavePoints&&setEditPtsId(p.id)}
                     title="Punkte anpassen" aria-label={`Punkte von ${p.name} anpassen`}
                     style={{background:'none',border:'none',cursor:onSavePoints?'pointer':'default',
@@ -15678,7 +15839,7 @@ function TournamentLeaderboard({tourney,onHome,onNew,onSavePoints,onReopen}){
                         {onSavePoints&&<EditIcon size={9} color={T.t4}/>}{tourney.winMode==='wins'?'Siege':'Punkte'}</span>}
                       note={(tourney.winMode==='wins'?p.adjWins:p.adjPts)?'angepasst':null}
                       bonus={tourney.winMode==='wins'?p.bonusWins:p.bonusPts}/>
-                  </button>
+                  </button>}
                 </LbRow>
               ))}
             </div>
@@ -15902,7 +16063,7 @@ function LiveTourneyCard({item}){
   if(item.draft) sub=`Entwurf · ${(FORMATS[t.format]||FORMATS.americano).name} · ${pl.length} Spieler`;
   else{
     const lb=calcLeaderboard(pl,t.rounds||[],t.winMode,t.pauseMode,t.pausePts)
-      .sort((a,b)=>t.winMode==='points'?b.totalPts-a.totalPts||b.totalWins-a.totalWins:b.totalWins-a.totalWins||b.totalPts-a.totalPts);
+      .sort(lbCompare(t.winMode));
     const d=t.createdAt?new Date(t.createdAt).toLocaleDateString('de-DE',{day:'numeric',month:'short'}):null;
     sub=[lb[0]?`Sieger ${lb[0].name}`:fmt,d].filter(Boolean).join(' · ');
   }
@@ -15959,8 +16120,8 @@ function Live({hasMatch,tourneys=[],matchCfg,nav,onNewTourney,activeTab,setActiv
     L.push(`${fmt}, ${(t.players||[]).length} Spieler`,'');
     if((t.rounds||[]).length){
       calcLeaderboard(t.players,t.rounds,t.winMode,t.pauseMode,t.pausePts)
-        .sort((a,b)=>t.winMode==='points'?b.totalPts-a.totalPts||b.totalWins-a.totalWins:b.totalWins-a.totalWins||b.totalPts-a.totalPts)
-        .forEach((p,i)=>L.push(`${i+1}. ${p.name} — ${t.winMode==='wins'?`${p.totalWins} Siege`:`${p.totalPts} Punkte`}`));
+        .sort(lbCompare(t.winMode))
+        .forEach((p,i)=>{const v=lbShow(t,p);L.push(`${i+1}. ${p.name} — ${v.value} ${v.unit}`);});
     } else L.push((t.players||[]).map(p=>p.name).join(', '));
     L.push('','Erstellt mit RITMO 🎾');
     shareText(t.name||'RITMO Turnier',L.join('\n'));
@@ -23533,14 +23694,17 @@ export default function App(){
         startTime:updates.startTime,
         endTime:updates.endTime,
         roundPrio:updates.roundPrio,
+        mixed:updates.mixed,
+        groupMode:updates.groupMode,
+        kingCourt:updates.kingCourt,
       };
       if(scope==='current'&&Array.isArray(next.rounds)){
         const prevRounds=next.rounds.slice(0,next.current);
         const lb=calcLeaderboard(next.players,prevRounds,next.winMode,next.pauseMode,next.pausePts);
-        const sortedLb=lb.sort((a,b)=>next.winMode==='points'?b.totalPts-a.totalPts:b.totalWins-a.totalWins);
+        const sortedLb=lb.sort(lbCompare(next.winMode));
         const newR=genRound(next.format,next.players,
           {history:prevRounds,leaderboard:sortedLb,maxCourts:next.numCourts,singles:next.courtSingles,
-           meetLog:meetLogFor(next.id)});
+           meetLog:meetLogFor(next.id),mixed:next.mixed,kingCourt:next.kingCourt});
         // K.-o. fertig (null) → keine neue Runde, Turnier gilt als beendet.
         next=newR
           ?{...next,rounds:[...prevRounds,newR],

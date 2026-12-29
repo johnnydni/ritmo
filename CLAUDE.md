@@ -18,6 +18,17 @@ Deployment is automated: pushing to `main` triggers [`.github/workflows/deploy.y
 - **Project page** (`https://<user>.github.io/<repo>/`): default. Workflow uses `BASE_PATH=/<repo>/`.
 - **Custom domain** (e.g. `https://ritmopadel.app/`): set the repository *variable* `CUSTOM_DOMAIN` (Settings → Secrets and variables → Actions → Variables). The workflow then switches `BASE_PATH=/` and writes `dist/CNAME` on every deploy so the binding persists. DNS + Supabase URL changes are documented in `setup.txt`.
 
+## iOS-Neuauflage: docs/ios/
+
+Unter [docs/ios/](docs/ios/README.md) liegt die vollstaendige technische
+und UI/UX-Dokumentation fuer den nativen Neubau in SwiftUI (Architektur,
+Datenmodell, Spiellogik mit Testfaellen, Backend, Designsystem,
+Komponenten, alle Screens, Inhalte als JSON, Umsetzungsplan, Vorlage fuer
+die CLAUDE.md des Xcode-Projekts). **Wer hier Verhalten aendert, zieht die
+betroffene Datei dort mit** — sonst baut iOS den alten Stand nach. Die
+Inhalte in `docs/ios/content/` erzeugt `node docs/ios/tools/export-content.mjs`
+neu (nach `npm install`).
+
 ## Architecture
 
 ### Source layout

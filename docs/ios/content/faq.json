@@ -1,0 +1,72 @@
+{
+  "_source": "src/App.jsx:5201 (APP_FAQ)",
+  "groups": [
+    {
+      "group": "Turniere & Formate",
+      "items": [
+        {
+          "q": "Was ist der Unterschied zwischen Americano und Mexicano?",
+          "a": "Americano lost jede Runde neue Partner aus, Punkte zählen für jeden einzeln. Mexicano paart ab Runde 2 nach Tabellenstand (1+4 gegen 2+3) — enger, fairer, spannender."
+        },
+        {
+          "q": "Was bekommt, wer eine Runde aussetzt?",
+          "a": "Das legst du beim Turnier fest (Schritt „Runden & Regeln“): den gerundeten Mittelwert der Runde, eine feste Punktzahl oder gar nichts. Gezählt wird die Pause in der Tabelle in jedem Fall."
+        },
+        {
+          "q": "Was sind Schnellstarts?",
+          "a": "Deine festen Formate als Karte — Name, Format, Spieler, Courts, Rundendauer. Du findest sie unter Turnier, antippen startet, der Stift ändert."
+        },
+        {
+          "q": "Kann ich ein Turnier als Entwurf speichern?",
+          "a": "Ja — im Turnier-Setup auf das Lesezeichen-Symbol tippen. Der Entwurf erscheint unter Live → Entwürfe und lässt sich jederzeit weiterbearbeiten und starten."
+        },
+        {
+          "q": "Wie verfolgen Mitspieler das Turnier auf ihrem Handy?",
+          "a": "Im laufenden Turnier das Werkzeug-Fach öffnen und „Live teilen“ wählen. Mitspieler scannen den QR-Code oder geben die PIN unter Turnier → Turnier beitreten ein und wählen ihren Namen."
+        }
+      ]
+    },
+    {
+      "group": "Bedienung",
+      "items": [
+        {
+          "q": "Wie ändere ich den Timer-Klingelton?",
+          "a": "Einstellungen → Steuerung → Timer-Klingelton. Antippen zum Vorhören, auswählen zum Setzen — gilt für alle Timer in der App."
+        },
+        {
+          "q": "Wie verbinde ich einen Smart Ring oder Presenter?",
+          "a": "Gerät per Bluetooth mit dem Smartphone koppeln, dann Einstellungen → Steuerung → Score-Gerät wählen. Der Eingabe-Tester zeigt live, welche Tasten ankommen."
+        },
+        {
+          "q": "Funktioniert RITMO ohne Internet?",
+          "a": "Matches und Turniere laufen komplett offline auf deinem Gerät. „Live teilen“ und der Profil-Sync brauchen eine Verbindung."
+        },
+        {
+          "q": "Kann ich das Design ändern?",
+          "a": "RITMO hat ein Erscheinungsbild: Liquid Glass. Unter Einstellungen → Anpassung schaltest du den Tablet-Modus für große Bildschirme ein."
+        },
+        {
+          "q": "Wie ändere ich den Hintergrund meines Profils?",
+          "a": "Im Profil auf dein Profilbild tippen → Hintergrund ändern. Zur Wahl stehen das Foto der Startseite und mehrere Verläufe mit Korn; der Hintergrund gilt auch für RITMO DNA, Match-Verlauf und Über mich."
+        }
+      ]
+    },
+    {
+      "group": "Konto & Daten",
+      "items": [
+        {
+          "q": "Wer sieht mein Profil und meine Statistiken?",
+          "a": "In der App nur du. Spielersuche und fremde Profile gibt es derzeit nicht — sie kommen später neu."
+        },
+        {
+          "q": "Kann ich meine Daten herunterladen?",
+          "a": "Ja: Einstellungen → Privatsphäre → Meine Daten exportieren. Du bekommst dein Profil und alle lokal gespeicherten Einstellungen als Datei."
+        },
+        {
+          "q": "Wie lösche ich mein Konto?",
+          "a": "Einstellungen → Privatsphäre → Konto und Daten löschen. Dort siehst du vorab, welche Daten entfernt werden (DSGVO-konform)."
+        }
+      ]
+    }
+  ]
+}

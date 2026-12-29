@@ -1,0 +1,1371 @@
+{
+  "_source": "src/App.jsx (Bibel, Regelwerk, Journey) — erzeugt von docs/ios/tools/export-content.mjs",
+  "hub": {
+    "kicker": "Wissen",
+    "title": "Bibel",
+    "subtitle": "Regeln, Taktik und alles dazwischen.",
+    "cards": [
+      {
+        "title": "Regelwerk",
+        "desc": "Padel-Regeln, Formate, Begriffe.",
+        "icon": "BookIcon",
+        "action": "onRules"
+      },
+      {
+        "title": "Journey",
+        "desc": "Tipps & Tricks, Taktik, Material.",
+        "icon": "JourneyIcon",
+        "action": "onJourney"
+      },
+      {
+        "title": "Taktik-Board",
+        "desc": "Spielzüge in 3D — ziehen, abspielen, Wetter wechseln.",
+        "icon": "CourtsIcon",
+        "action": "onTactics"
+      },
+      {
+        "title": "App FAQ",
+        "desc": "Häufige Fragen zur RITMO App.",
+        "icon": "BookIcon",
+        "action": "onFaq"
+      }
+    ],
+    "tacticsVisible": false
+  },
+  "landings": {
+    "rules": {
+      "component": "WissenLanding",
+      "src": "src/App.jsx:118",
+      "title": "Regelwerk",
+      "subtitle": "Padel-Regeln, Formate, Begriffe.",
+      "hero": {
+        "jsx": "HeroRulesVisual"
+      },
+      "headline": "Padel Up",
+      "text": "Die Regeln zu verstehen ist die Basis für jedes gute Spiel. Wer sie verinnerlicht hat, spielt entspannter, fairer und kann sich auf das Wesentliche konzentrieren — Strategie, Schlagwahl, Teamwork.",
+      "cta": "Zum Regelwerk",
+      "ctaLabel": "Weiter zum Regelwerk"
+    },
+    "journey": {
+      "component": "WissenLanding",
+      "src": "src/App.jsx:128",
+      "title": "Journey",
+      "subtitle": "Tipps & Tricks für dein Padel-Spiel.",
+      "hero": {
+        "jsx": "HeroJourneyVisual"
+      },
+      "headline": "Spielsinn",
+      "text": "Regeln sind die Pflicht, Spielsinn ist die Kür. Wer Schlagwahl, Position und Material versteht, gewinnt nicht über Power, sondern über Köpfchen — und genau dorthin führt diese Sektion.",
+      "cta": "Zur Journey",
+      "ctaLabel": "Weiter zur Journey"
+    }
+  },
+  "rules": {
+    "component": "WissenList",
+    "src": "src/App.jsx:21472",
+    "title": "Regelwerk",
+    "subtitle": "Was auf dem Platz gilt — und wie die Turnierformate laufen.",
+    "icon": {
+      "jsx": "BookIcon"
+    },
+    "order": [
+      "court",
+      "aufschlag",
+      "waende",
+      "zaehlung",
+      "fairplay",
+      "americano",
+      "mexicano",
+      "formate",
+      "rotation"
+    ],
+    "chapters": [
+      {
+        "id": "court",
+        "group": "Das Spiel",
+        "icon": "CourtsIcon",
+        "title": "Court & Ausrüstung",
+        "sub": "Maße, Wände, was erlaubt ist",
+        "component": "RulesCourt",
+        "src": "src/App.jsx:21618",
+        "visual": {
+          "scene": "SceneCourt",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "h": "Der Platz"
+          },
+          {
+            "ul": [
+              "20 × 10 m, durch das Netz in zwei Hälften geteilt",
+              "Netz: 88 cm hoch in der Mitte, 92 cm an den Pfosten",
+              "Aufschlaglinie 6,95 m vom Netz — also gut 3 m vor der Rückwand",
+              "Die Mittellinie teilt das Aufschlagfeld in rechts und links"
+            ]
+          },
+          {
+            "h": "Die Wände"
+          },
+          {
+            "def": "Rückwand",
+            "text": "3 m Glas, darüber 1 m Gitter — zusammen 4 m hoch."
+          },
+          {
+            "def": "Seitenwand",
+            "text": "An beiden Enden Glas (erst 3 m, dann 2 m hoch), dazwischen Gitter bis 3 m."
+          },
+          {
+            "def": "Gitter",
+            "text": "Gehört zum Spielfeld, springt aber unberechenbar ab. Was dort erlaubt ist, steht unter „Wände & Ballwechsel“."
+          },
+          {
+            "h": "Schläger & Ball"
+          },
+          {
+            "ul": [
+              "Schläger ohne Saiten, mit gelochter Fläche: höchstens 45,5 cm lang, 26 cm breit, 38 mm dick",
+              "Die Schlaufe am Griff gehört ums Handgelenk — das ist Pflicht, kein Zubehör",
+              "Der Ball sieht aus wie ein Tennisball, hat aber weniger Innendruck"
+            ]
+          },
+          {
+            "p": "Welche Schlägerform zu dir passt und was einen guten Ball ausmacht, steht in der Journey unter „Ausrüstung“."
+          },
+          {
+            "h": "Gespielt wird"
+          },
+          {
+            "p": "Immer im Doppel, zwei gegen zwei. Die Seiten und wer aufschlägt, entscheidet vor dem Match das Los — Münze oder Schläger drehen."
+          }
+        ]
+      },
+      {
+        "id": "aufschlag",
+        "group": "Das Spiel",
+        "icon": "TargetIcon",
+        "title": "Aufschlag",
+        "sub": "Ablauf, Let, zwei Versuche",
+        "component": "RulesAufschlag",
+        "src": "src/App.jsx:21645",
+        "visual": {
+          "scene": "SceneServe",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "h": "Ablauf"
+          },
+          {
+            "ul": [
+              "Hinter der Aufschlaglinie stehen, zwischen Mittellinie und Seitenwand",
+              "Den Ball in der eigenen Hälfte einmal aufspringen lassen",
+              "Treffen auf oder unter Hüfthöhe",
+              "Beim Schlag mindestens ein Fuß am Boden — die Linie nicht berühren",
+              "Diagonal ins gegnerische Aufschlagfeld; die Linien zählen zum Feld"
+            ]
+          },
+          {
+            "h": "Nach dem Aufspringen"
+          },
+          {
+            "ul": [
+              "Der Aufschlag darf danach ans Glas prallen — er bleibt im Spiel",
+              "Trifft er nach dem Aufspringen zuerst das Gitter, ist es ein Fehler",
+              "Der Rückschläger muss ihn aufspringen lassen — kein Volley beim Return"
+            ]
+          },
+          {
+            "h": "Let — wiederholen"
+          },
+          {
+            "p": "Streift der Ball das Netz und landet trotzdem im richtigen Feld, wird der Aufschlag wiederholt — außer er trifft danach das Gitter, dann ist es ein Fehler. Wiederholt wird auch, wenn der Rückschläger noch nicht bereit war."
+          },
+          {
+            "h": "Zwei Versuche"
+          },
+          {
+            "p": "Pro Punkt gibt es zwei Aufschläge. Gehen beide daneben, ist das ein **Doppelfehler** und der Punkt geht an die Gegenseite."
+          },
+          {
+            "h": "Reihenfolge"
+          },
+          {
+            "ul": [
+              "Ein Spiel lang schlägt dieselbe Person auf",
+              "Begonnen wird von rechts, danach wechselt die Seite mit jedem Punkt",
+              "Nach jedem Spiel wechselt der Aufschlag zum anderen Team — und innerhalb des Teams reihum"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "waende",
+        "group": "Das Spiel",
+        "icon": "LineIcon",
+        "title": "Wände & Ballwechsel",
+        "sub": "Erst Boden, dann Wand",
+        "component": "RulesWaende",
+        "src": "src/App.jsx:21676",
+        "visual": {
+          "scene": "SceneWalls",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "h": "Die Grundregel"
+          },
+          {
+            "p": "**Erst Boden, dann Wand.** Dein Ball muss in der gegnerischen Hälfte aufspringen, bevor er eine Wand berührt. Danach darf er von Glas und Gitter zurückkommen — auch von mehreren Wänden — und wird weitergespielt."
+          },
+          {
+            "h": "Erlaubt"
+          },
+          {
+            "ul": [
+              "Ball springt auf, prallt ans Glas, du spielst ihn zurück",
+              "Volley vor dem Aufspringen — überall außer beim Return",
+              "Den Ball gegen die eigene Wand spielen, damit er von dort übers Netz geht",
+              "Einem Ball nachlaufen, der durch einen offenen Ausgang den Platz verlässt — sofern die Anlage dafür gebaut ist"
+            ]
+          },
+          {
+            "h": "Punkt verloren"
+          },
+          {
+            "ul": [
+              "Der Ball springt in deiner Hälfte zweimal auf",
+              "Dein Schlag trifft direkt Wand oder Gitter der Gegenseite, ohne vorher aufzuspringen",
+              "Der Ball berührt dich oder deinen Partner",
+              "Du berührst das Netz oder greifst mit dem Schläger hinüber",
+              "Ihr trefft den Ball zu zweit oder du zweimal hintereinander"
+            ]
+          },
+          {
+            "h": "Im Gitter stecken"
+          },
+          {
+            "p": "Bleibt ein regulär aufgesprungener Ball im Gitter hängen, geht der Punkt an das Team, das ihn gespielt hat."
+          }
+        ]
+      },
+      {
+        "id": "zaehlung",
+        "group": "Das Spiel",
+        "icon": "ScrollIcon",
+        "title": "Zählweise",
+        "sub": "Einstand, Golden Point, Tiebreak",
+        "component": "RulesZaehlung",
+        "src": "src/App.jsx:21702",
+        "visual": {
+          "scene": "SceneScore",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "h": "Punkte"
+          },
+          {
+            "ul": [
+              "0 → 15 → 30 → 40 → Spiel",
+              "Bei 40:40 heißt es Einstand — gewonnen ist das Spiel erst mit zwei Punkten in Folge",
+              "Der erste Punkt nach dem Einstand ist der Vorteil"
+            ]
+          },
+          {
+            "h": "Golden Point"
+          },
+          {
+            "p": "Statt Einstand und Vorteil entscheidet bei 40:40 **ein einziger Punkt**. Das rückschlagende Team wählt, auf welcher Seite es annimmt. Viele Turniere spielen so; im Match-Setup stellst du ein, ob der Golden Point sofort gilt oder erst ab dem zweiten oder dritten Einstand."
+          },
+          {
+            "h": "Satz und Match"
+          },
+          {
+            "ul": [
+              "Ein Satz geht an das Team, das zuerst 6 Spiele mit 2 Vorsprung hat",
+              "Bei 6:6 entscheidet der Tiebreak",
+              "Best of 3: wer zwei Sätze gewinnt, gewinnt das Match"
+            ]
+          },
+          {
+            "h": "Tiebreak"
+          },
+          {
+            "ul": [
+              "Gewonnen hat, wer zuerst 7 Punkte mit 2 Vorsprung hat",
+              "Wer dran ist, schlägt den ersten Punkt auf — danach wechselt der Aufschlag alle zwei Punkte",
+              "Seitenwechsel nach jeweils 6 Punkten"
+            ]
+          },
+          {
+            "h": "Seitenwechsel"
+          },
+          {
+            "p": "Nach dem ersten, dritten, fünften … Spiel eines Satzes wechseln beide Teams die Seite."
+          }
+        ]
+      },
+      {
+        "id": "fairplay",
+        "group": "Das Spiel",
+        "icon": "HandIcon",
+        "title": "Fair Play",
+        "sub": "Was auf dem Platz dazugehört",
+        "component": "RulesFairPlay",
+        "src": "src/App.jsx:21891",
+        "visual": {
+          "scene": "SceneFairPlay",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "h": "Ansagen"
+          },
+          {
+            "ul": [
+              "Über Bälle auf deiner Seite entscheidest du — im Zweifel für die Gegenseite",
+              "Ansagen sofort und deutlich, nicht erst nach dem nächsten Schlag",
+              "Spielstand vor jedem Aufschlag laut sagen — das erspart jeden Streit"
+            ]
+          },
+          {
+            "h": "Während des Punkts"
+          },
+          {
+            "ul": [
+              "Rollt ein Ball vom Nachbarcourt herein: „Ball!“ rufen, der Punkt wird wiederholt",
+              "Absprachen mit dem Partner ja, Rufe gegen die Gegenseite nein",
+              "Netzroller oder Kantenball zu deinen Gunsten: kurz die Hand heben"
+            ]
+          },
+          {
+            "h": "Rund um den Platz"
+          },
+          {
+            "ul": [
+              "Nicht hinter einem laufenden Court vorbeigehen — warten, bis der Punkt vorbei ist",
+              "Die Tür bleibt während des Spiels zu",
+              "Nach dem Match: ans Netz, Hand geben, danke sagen"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "americano",
+        "group": "Turnierformate",
+        "icon": "TrophyIcon",
+        "title": "Americano",
+        "sub": "Wechselnde Partner, eigene Punkte",
+        "component": "RulesAmericano",
+        "src": "src/App.jsx:21731",
+        "visual": {
+          "scene": "SceneAmericano",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "h": "Prinzip"
+          },
+          {
+            "p": "Doppel mit wechselnden Partnern: jede Runde wird neu gelost, gewertet wird jede:r einzeln. Wer gut spielt, sammelt Punkte — egal, mit wem."
+          },
+          {
+            "h": "So lost RITMO"
+          },
+          {
+            "ul": [
+              "Zuerst vermeiden: zweimal derselbe Partner",
+              "Dann: zweimal derselbe Gegner",
+              "Dann: überhaupt wiederholte Begegnungen — so trifft am Ende jede:r möglichst jede:n",
+              "Sind mehr Leute da als Plätze, pausiert, wer bisher am seltensten pausiert hat"
+            ]
+          },
+          {
+            "h": "Gezählt wird"
+          },
+          {
+            "ul": [
+              "Jede Runde läuft auf Zeit; eingetragen wird, wie viele Punkte jedes Team gemacht hat",
+              "Jeder Punkt deines Teams zählt für dich",
+              "Im Einzelmatch gibt es „Split 21“: das Match endet, wenn beide Teams zusammen 21 Punkte haben — etwa 13:8"
+            ]
+          },
+          {
+            "h": "Sieger"
+          },
+          {
+            "p": "Je nach Wertung im Setup: die meisten **Punkte** oder die meisten **Siege**. Bei Gleichstand entscheidet die jeweils andere Zahl."
+          },
+          {
+            "h": "Passt für"
+          },
+          {
+            "p": "Gemischte Spielstärken und Gruppen, die sich kennenlernen wollen — jede:r spielt mit jedem."
+          }
+        ]
+      },
+      {
+        "id": "mexicano",
+        "group": "Turnierformate",
+        "icon": "TargetIcon",
+        "title": "Mexicano",
+        "sub": "Die Tabelle bestimmt die Paarung",
+        "component": "RulesMexicano",
+        "src": "src/App.jsx:21757",
+        "visual": {
+          "scene": "SceneMexicano",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "h": "Prinzip"
+          },
+          {
+            "p": "Wie Americano, aber ab Runde 2 bestimmt die Tabelle, wer mit wem spielt. Die Matches bleiben dadurch eng — die Spitze spielt gegen die Spitze."
+          },
+          {
+            "h": "Paarung"
+          },
+          {
+            "ul": [
+              "Runde 1 wird gelost wie beim Americano",
+              "Danach bilden je vier Tabellennachbarn einen Court",
+              "Platz 1 + 4 gegen Platz 2 + 3, dann 5 + 8 gegen 6 + 7 und so weiter",
+              "Bei Punktgleichstand ordnet RITMO so, dass möglichst neue Paarungen entstehen"
+            ]
+          },
+          {
+            "h": "Effekt"
+          },
+          {
+            "ul": [
+              "Starke Spieler:innen treffen auf ähnlich starke Gegner",
+              "Innerhalb jedes Courts spielt der Beste mit dem Schwächsten zusammen",
+              "Kaum klare Ergebnisse — jedes Match ist offen"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "formate",
+        "group": "Turnierformate",
+        "icon": "TrophyIcon",
+        "title": "Weitere Formate",
+        "sub": "Teams, Mixed, King of the Court, K.-o.",
+        "component": "RulesFormate",
+        "src": "src/App.jsx:21782",
+        "visual": {
+          "scene": "SceneKing",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "p": "Neben Americano und Mexicano kennt RITMO fünf weitere Formate. Du wählst sie im ersten Schritt des Turnier-Assistenten."
+          },
+          {
+            "h": "Team-Americano"
+          },
+          {
+            "def": "Prinzip",
+            "text": "Feste Paare über das ganze Turnier, nur die Gegner rotieren."
+          },
+          {
+            "def": "Teams",
+            "text": "Nach Listen-Reihenfolge: 1+2, 3+4, … — dafür braucht es eine gerade Spielerzahl."
+          },
+          {
+            "def": "Paarung",
+            "text": "So gelost, dass jedes Team gegen jedes andere spielt, bevor sich eine Begegnung wiederholt."
+          },
+          {
+            "def": "Wertung",
+            "text": "Beide Team-Mitglieder bekommen dieselben Punkte."
+          },
+          {
+            "h": "Team-Mexicano"
+          },
+          {
+            "def": "Prinzip",
+            "text": "Feste Paare, Gegner nach Tabellenstand statt zufällig."
+          },
+          {
+            "def": "Teams",
+            "text": "Nach Listen-Reihenfolge: 1+2, 3+4, … — gerade Spielerzahl nötig."
+          },
+          {
+            "def": "Paarung",
+            "text": "Tabellennachbarn treffen aufeinander: 1. gegen 2., 3. gegen 4. und so weiter."
+          },
+          {
+            "def": "Wertung",
+            "text": "Beide Team-Mitglieder bekommen dieselben Punkte."
+          },
+          {
+            "h": "Mixicano"
+          },
+          {
+            "def": "Prinzip",
+            "text": "Mixed-Format: jedes Team besteht aus einer Person aus Gruppe A und einer aus Gruppe B."
+          },
+          {
+            "def": "Gruppen",
+            "text": "Zuweisung über den Knopf neben den Namen — als Damen/Herren oder als freie Gruppen A/B (z. B. stark/schwach). Mindestens zwei pro Gruppe."
+          },
+          {
+            "def": "Paarung",
+            "text": "Partner und Gegner wechseln jede Runde, die Gruppen-Mischung bleibt erhalten."
+          },
+          {
+            "def": "Wertung",
+            "text": "Individuell wie beim Americano."
+          },
+          {
+            "h": "King of the Court"
+          },
+          {
+            "def": "Prinzip",
+            "text": "Court 1 ist der Thron: wer gewinnt, rückt auf, wer verliert, rutscht ab."
+          },
+          {
+            "def": "Paarung",
+            "text": "Sieger steigen einen Court hoch, Verlierer einen runter; auf jedem Court wird neu gemischt. Welcher Court der King Court ist, legt ihr selbst fest."
+          },
+          {
+            "def": "Wertung",
+            "text": "Keine Punkte- oder Siegwertung: es gewinnt, wer am Ende auf dem King Court gewinnt. Dahinter zählt die Position — Verlierer King Court, Sieger des nächsten Courts und so weiter."
+          },
+          {
+            "def": "Mixed",
+            "text": "Optional: jedes Team eine Dame und ein Herr, dann steigen beide Leitern getrennt auf und ab."
+          },
+          {
+            "def": "Wichtig",
+            "text": "Jedes Match braucht einen Sieger — bei Gleichstand Golden Point spielen."
+          },
+          {
+            "h": "K.-o.-Turnier"
+          },
+          {
+            "def": "Prinzip",
+            "text": "K.-o.-System mit festen Teams: wer verliert, ist raus."
+          },
+          {
+            "def": "Teams",
+            "text": "Nach Listen-Reihenfolge: 1+2, 3+4, … — gerade Spielerzahl nötig."
+          },
+          {
+            "def": "Ablauf",
+            "text": "Jede Runde halbiert das Feld bis zum Finale; bei ungerader Team-Zahl gibt es ein Freilos."
+          },
+          {
+            "def": "Wichtig",
+            "text": "Unentschieden gibt es nicht — bei Gleichstand entscheidet der Golden Point."
+          }
+        ],
+        "note": "Erzeugt aus FORMATS/FORMAT_RULES (src/tournament.js) — dieselben Saetze wie im Info-Aufklapper des Konfigurators."
+      },
+      {
+        "id": "rotation",
+        "group": "Turnierformate",
+        "icon": "StopwatchIcon",
+        "title": "Pausen & Wertung",
+        "sub": "Wer aussetzt und was es dafür gibt",
+        "component": "RulesRotation",
+        "src": "src/App.jsx:21796",
+        "visual": {
+          "scene": "ScenePause",
+          "props": {},
+          "threeD": true
+        },
+        "blocks": [
+          {
+            "h": "Wer pausiert"
+          },
+          {
+            "ul": [
+              "Mehr Leute als Plätze (Courts × 4)? Dann setzen die übrigen eine Runde aus",
+              "Es pausiert, wer bisher am seltensten draußen war — bei Gleichstand entscheidet das Los",
+              "Über das Turnier gleicht sich das aus: alle pausieren gleich oft"
+            ]
+          },
+          {
+            "h": "Was es dafür gibt"
+          },
+          {
+            "p": "Im Setup unter „Wenn jemand pausiert“:"
+          },
+          {
+            "def": "Ausgleich",
+            "text": "Punkte-Wertung: der aufgerundete Mittelwert der Runde. Siege-Wertung: +1 Sieg für alle aus der unteren Tabellenhälfte."
+          },
+          {
+            "def": "Eigener Wert",
+            "text": "Ein fester Betrag je Pause, egal was auf den Courts passiert. In der Siege-Wertung zählen diese Punkte bei Gleichstand."
+          },
+          {
+            "def": "Nichts",
+            "text": "Eine Pause ist eine Runde ohne Punkte — härter, dafür ungeschönt."
+          },
+          {
+            "h": "Wo du es siehst"
+          },
+          {
+            "ul": [
+              "Unter den Courts steht, wer gerade pausiert — das ? daneben erklärt die aktive Regel",
+              "In der Tabelle zeigt ein blauer Chip unter der Wertung, was gutgeschrieben wurde"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "journey": {
+    "component": "WissenList",
+    "src": "src/App.jsx:21937",
+    "title": "Journey",
+    "subtitle": "Wie du besser spielst — Technik, Taktik, Ausrüstung.",
+    "icon": {
+      "jsx": "JourneyIcon"
+    },
+    "order": [
+      "ritmodna",
+      "glossar",
+      "schlagwahl",
+      "angaben",
+      "aufstellungen",
+      "haende",
+      "schlaeger",
+      "baelle"
+    ],
+    "chapters": [
+      {
+        "id": "ritmodna",
+        "group": "Dein Spiel",
+        "icon": "DNAIcon",
+        "title": "RITMO DNA",
+        "sub": "Dein Stil. Deine Chemie. Dein Rhythmus.",
+        "component": "JourneyRitmoDNA",
+        "src": "src/App.jsx:22408",
+        "visual": {
+          "custom": "Wortmarke: „RITMO“ (weiss) + „DNA“ (orange), je 40 pt / 900, darunter „Kenne deinen Stil. Finde deinen Rhythmus.“ (13 pt, t2)"
+        },
+        "blocks": [
+          {
+            "p": "RITMO DNA ist das System hinter den Partner- und Gegner-Matchings. Es kombiniert Spielstil-Chemie und Spielniveau zu einem Tier-Ranking — damit du weißt, wie gut Spieler:innen zusammenpassen."
+          },
+          {
+            "h": "1. Matching-Ebenen"
+          },
+          {
+            "p": "Wie funktioniert das Matching?"
+          },
+          {
+            "list": "MATCHING_LEVELS"
+          },
+          {
+            "h": "2. Match Tier"
+          },
+          {
+            "p": "Wie stark passt ihr zusammen?"
+          },
+          {
+            "list": "MATCH_TIERS"
+          },
+          {
+            "h": "3. Level Matters"
+          },
+          {
+            "p": "Das Level entscheidet — gleiches Niveau, höherer Match-Tier."
+          },
+          {
+            "list": "PLAYER_LEVELS"
+          },
+          {
+            "note": "Je größer die Level-Differenz, desto höher die Gefahr von Dominanz und desto stärker leidet die Chemie. Spieler:innen auf gleichem Niveau erleben mehr Vertrauen und Impact.",
+            "label": "Warum?"
+          },
+          {
+            "h": "Beispiele"
+          },
+          {
+            "examples": [
+              {
+                "title": "Matching-Beispiel",
+                "tier": "S-TIER",
+                "tierColor": "#1A8754",
+                "left": {
+                  "label": "TORO L3",
+                  "color": "#C0392B"
+                },
+                "op": "+",
+                "right": {
+                  "label": "MURO L3",
+                  "color": "#1E8449"
+                },
+                "text": "Elite Synergy. Perfekte Balance zwischen Druck und Absicherung."
+              },
+              {
+                "title": "Counter-Beispiel",
+                "tier": "A-TIER",
+                "tierColor": "#3498DB",
+                "left": {
+                  "label": "TORO L3",
+                  "color": "#C0392B"
+                },
+                "op": "vs",
+                "right": {
+                  "label": "MURO L3",
+                  "color": "#1E8449"
+                },
+                "text": "Spannungsreiches Duell. Power gegen Geduld, beide Stile fordern sich auf höchstem Niveau."
+              },
+              {
+                "title": "Mirror-Beispiel",
+                "tier": "B-TIER",
+                "tierColor": "#F39C12",
+                "left": {
+                  "label": "TORO L3",
+                  "color": "#C0392B"
+                },
+                "op": "+",
+                "right": {
+                  "label": "TORO L3",
+                  "color": "#C0392B"
+                },
+                "text": "Hohes Risiko. Doppelter Druck, doppelte Power — aber mehr Fehlerpotenzial und weniger Absicherung."
+              }
+            ]
+          },
+          {
+            "h": "So funktioniert RITMO DNA"
+          },
+          {
+            "items": [
+              {
+                "n": "1.",
+                "title": "Quiz machen",
+                "desc": "Finde deinen primären und sekundären Spielstil."
+              },
+              {
+                "n": "2.",
+                "title": "Level wählen",
+                "desc": "Wähle dein aktuelles Spielniveau realistisch aus."
+              },
+              {
+                "n": "3.",
+                "title": "Match finden",
+                "desc": "RITMO DNA berechnet die besten Partner und deine härtesten Gegner."
+              },
+              {
+                "n": "4.",
+                "title": "Spielen",
+                "desc": "Verstehe die Dynamik. Nutze eure Chemie. Gewinne mit deinem Rhythmus."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "spielstile",
+        "group": "Dein Spiel",
+        "icon": "MaskIcon",
+        "title": "Spielstile",
+        "sub": "Die sieben Padel-Typen",
+        "note": "Eigene Unterseite (journey-spielstile), blaettert nicht mit. Inhalte: styles.json."
+      },
+      {
+        "id": "glossar",
+        "group": "Technik",
+        "icon": "BookIcon",
+        "title": "Schlagarten",
+        "sub": "Körperhaltung & Treffpunkt der wichtigsten Schläge",
+        "component": "RulesGlossar",
+        "src": "src/App.jsx:21819",
+        "visual": null,
+        "blocks": [
+          {
+            "list": "shots"
+          },
+          {
+            "h": "Weitere Begriffe"
+          },
+          {
+            "def": "Por 3",
+            "text": "Smash, der nach dem Aufspringen über die Seitenwand aus dem Platz fliegt — kaum noch zu holen."
+          },
+          {
+            "def": "Por 4",
+            "text": "Smash, der nach dem Aufspringen über die Rückwand aus dem Platz fliegt."
+          },
+          {
+            "def": "Bajada",
+            "text": "Angriffsschlag auf einen Ball, der hoch von der Rückwand zurückkommt."
+          },
+          {
+            "def": "Contrapared",
+            "text": "Du spielst den Ball gegen die eigene Wand, damit er von dort übers Netz geht — die Notlösung, wenn er an dir vorbei ist."
+          },
+          {
+            "def": "Doble Pared",
+            "text": "Der Ball trifft nach dem Aufspringen zwei Wände, etwa Rück- und Seitenwand, und bleibt im Spiel."
+          },
+          {
+            "def": "Salida",
+            "text": "Ein Ball, der von der Wand zurückkommt und dann gespielt wird."
+          }
+        ]
+      },
+      {
+        "id": "schlagwahl",
+        "group": "Technik",
+        "icon": "TennisBallIcon",
+        "title": "Schlagwahl",
+        "sub": "Wann welche Schlagart?",
+        "component": "JourneySchlagwahl",
+        "src": "src/App.jsx:22715",
+        "visual": {
+          "scene": "SceneShotChoice",
+          "props": {},
+          "threeD": false
+        },
+        "blocks": [
+          {
+            "h": "Faustregel"
+          },
+          {
+            "p": "Ballhöhe entscheidet: **Hoch = aggressiv**, **Mitte = Aufbau**, **Tief = Kontrolle**."
+          },
+          {
+            "h": "Hoch (über Schulter)"
+          },
+          {
+            "ul": [
+              "Nah am Netz → Smash / Remate",
+              "Hinten am Court → Bandeja (Kontrolle statt Power)",
+              "Mittlere Position → Víbora (Slice mit Biss)"
+            ]
+          },
+          {
+            "h": "Mitte (Brust- bis Hüfthöhe)"
+          },
+          {
+            "ul": [
+              "Am Netz → Volea (kompakter Punch)",
+              "Grundlinie → Drive mit Topspin",
+              "Gegen Netz-Spieler → Chiquita (weich, knapp übers Netz)"
+            ]
+          },
+          {
+            "h": "Tief (unterhalb Hüfte)"
+          },
+          {
+            "ul": [
+              "Globo (Lob) → Gegner zurück zwingen, Druck rausnehmen",
+              "Flacher Drive → Verteidigung, Reset",
+              "Nach Wand-Rückprall → ruhig spielen, nichts erzwingen"
+            ]
+          },
+          {
+            "h": "Tipp"
+          },
+          {
+            "p": "Wenn unsicher: nicht den schwersten Schlag wählen, sondern den, der dich am Ball-Tausch hält. 90% der Punkte werden durch Fehler entschieden, nicht durch Winner."
+          }
+        ]
+      },
+      {
+        "id": "angaben",
+        "group": "Taktik",
+        "icon": "TargetIcon",
+        "title": "Aufschlag-Taktik",
+        "sub": "Wohin aufschlagen — und warum",
+        "component": "JourneyAngaben",
+        "src": "src/App.jsx:22626",
+        "visual": {
+          "scene": "SceneServe",
+          "props": {
+            "targets": true
+          },
+          "threeD": false
+        },
+        "blocks": [
+          {
+            "p": "Die Regeln — aufspringen lassen, unter Hüfthöhe, diagonal — stehen im Regelwerk unter „Aufschlag“. Hier geht es darum, wohin."
+          },
+          {
+            "h": "Drei Ziele"
+          },
+          {
+            "def": "T-Linie",
+            "text": "An die Mittellinie: kurzer Winkel, der Return kommt meist durch die Mitte — dort steht dein Partner am Netz."
+          },
+          {
+            "def": "Körper",
+            "text": "Direkt auf den Rückschläger: er muss ausweichen und hat keinen freien Schwung."
+          },
+          {
+            "def": "Außen",
+            "text": "Richtung Seitenglas: zieht den Rückschläger aus dem Platz und öffnet die Mitte."
+          },
+          {
+            "h": "Strategie"
+          },
+          {
+            "ul": [
+              "Variation in Effet & Tempo schlägt rohe Power",
+              "T-Aufschlag (an die Mittellinie) holt Returner aus der Komfortzone",
+              "Kurzer, niedriger Slice zwingt zum Vorrücken",
+              "Aufschlag auf den Körper neutralisiert Vorhand und Rückhand"
+            ]
+          },
+          {
+            "h": "Tipp"
+          },
+          {
+            "p": "Beim ersten Versuch ruhig riskanter spielen — der zweite muss \"nur\" rein. Genau wie Tennis: ein zweiter Aufschlag, der nicht angegriffen wird, ist Gold wert."
+          }
+        ]
+      },
+      {
+        "id": "aufstellungen",
+        "group": "Taktik",
+        "icon": "PeopleIcon",
+        "title": "Aufstellungen",
+        "sub": "Netz, Hinten, Verteidigung, Angriff",
+        "component": "JourneyAufstellungen",
+        "src": "src/App.jsx:22653",
+        "visual": {
+          "scene": "SceneFormation",
+          "props": {},
+          "threeD": false
+        },
+        "blocks": [
+          {
+            "h": "Grundregel"
+          },
+          {
+            "p": "Einer am Netz, einer hinten. Diese diagonale Aufstellung deckt den meisten Court ab."
+          },
+          {
+            "h": "Phasen"
+          },
+          {
+            "ul": [
+              "Aufschlag: Aufschläger hinten, Partner am Netz",
+              "Return: Returner hinten, Partner am Netz",
+              "Angriff: BEIDE am Netz nach gutem Schlag",
+              "Verteidigung: BEIDE hinten wenn Gegner attackiert"
+            ]
+          },
+          {
+            "h": "Tipps"
+          },
+          {
+            "ul": [
+              "Nie beide gleichzeitig zurück — außer in echter Verteidigung",
+              "Nie beide gleichzeitig vor — außer nach gutem Angriff",
+              "Lücke zwischen euch schließen: ein leichter Diagonal-Versatz",
+              "Wer den Ball spielt, kommunizieren (laut \"MEIN!\")"
+            ]
+          },
+          {
+            "h": "Faustregel"
+          },
+          {
+            "p": "Das Netz-Spiel gewinnt. Wer am Netz steht, hat den Winkel-Vorteil. Aber niemals blind vorrücken — erst nach einem Schlag, der den Gegner unter Druck setzt."
+          }
+        ]
+      },
+      {
+        "id": "haende",
+        "group": "Taktik",
+        "icon": "HandIcon",
+        "title": "Hand-Seiten",
+        "sub": "Links-/Rechtshänder am Court",
+        "component": "JourneyHaende",
+        "src": "src/App.jsx:22684",
+        "visual": {
+          "scene": "SceneHands",
+          "props": {},
+          "threeD": false
+        },
+        "blocks": [
+          {
+            "h": "Klassische Regel"
+          },
+          {
+            "p": "Die stärkere Vorhand zeigt zur Mitte. Dort kommen die meisten Bälle — Mitte ist der wichtigste Bereich."
+          },
+          {
+            "h": "Rechtshänder + Rechtshänder"
+          },
+          {
+            "ul": [
+              "Spieler 1 (stärker): links — Vorhand zur Mitte",
+              "Spieler 2: rechts",
+              "Die Mitte wird mit zwei Vorhänden gedeckt — gut",
+              "Beide Rückhände stehen außen — schwächere Außen-Abdeckung"
+            ]
+          },
+          {
+            "h": "Rechtshand + Linkshand — die \"Padel-Aufstellung\""
+          },
+          {
+            "ul": [
+              "Rechtshänder: links, Linkshänder: rechts",
+              "BEIDE Vorhände decken die Mitte",
+              "Beide Rückhände decken die Außenseite (zu den Wänden)",
+              "Gilt in der Padel-Welt als optimale Paarung"
+            ]
+          },
+          {
+            "h": "Wer steht wo?"
+          },
+          {
+            "p": "Die \"Ad-Seite\" (links beim Rechtshänder) entscheidet die wichtigen Punkte — Einstand, Vorteil, Match-Point. Dort gehört der stärkere/erfahrenere Spieler hin."
+          }
+        ]
+      },
+      {
+        "id": "schlaeger",
+        "group": "Ausrüstung",
+        "icon": "RacketMini",
+        "title": "Schläger",
+        "sub": "Rund, Tropfen, Diamant — welcher passt",
+        "component": "JourneySchlaeger",
+        "src": "src/App.jsx:22794",
+        "visual": {
+          "scene": "SceneRacket",
+          "props": {},
+          "threeD": false
+        },
+        "blocks": [
+          {
+            "h": "Drei Hauptformen"
+          },
+          {
+            "component": "RacketShapes",
+            "src": "src/App.jsx:22804"
+          },
+          {
+            "def": "Rund",
+            "text": "Größter Sweet Spot, mittig — die meiste Kontrolle. Ideal für Einsteiger und defensives Spiel."
+          },
+          {
+            "def": "Tropfen",
+            "text": "Sweet Spot oben-mittig, Power und Kontrolle im Gleichgewicht. Die Wahl der Allrounder."
+          },
+          {
+            "def": "Diamant",
+            "text": "Sweet Spot weit oben, kopflastig — die meiste Power. Für Fortgeschrittene, die vom Netz aus abschließen."
+          },
+          {
+            "h": "Gewicht"
+          },
+          {
+            "ul": [
+              "Männer: 360-380 g",
+              "Frauen: 340-365 g",
+              "Schwerer = mehr Power, weniger Wendigkeit",
+              "Leichter = mehr Spielgefühl, weniger Power"
+            ]
+          },
+          {
+            "h": "Core (Kern)"
+          },
+          {
+            "ul": [
+              "EVA-Soft → Komfort & Kontrolle, gut für Gelenke",
+              "EVA-Hard → mehr Power & Direktheit, härter zum Arm",
+              "Foam → sehr weich, Anfänger-Komfort"
+            ]
+          },
+          {
+            "h": "Oberfläche & Löcher"
+          },
+          {
+            "ul": [
+              "Glatt → mehr Power, weniger Spin",
+              "Rauh (Sand-Coating) → mehr Spin, weniger Power",
+              "Mehr Löcher → leichter, weniger stabil",
+              "Weniger Löcher → stabiler, schwerer"
+            ]
+          },
+          {
+            "h": "Tipp"
+          },
+          {
+            "p": "Anfänger sollten mit RUND + WEICH + LEICHT starten. Erst wenn die Technik sitzt, lohnt sich Diamant oder härtere Cores."
+          }
+        ]
+      },
+      {
+        "id": "baelle",
+        "group": "Ausrüstung",
+        "icon": "TennisBallIcon",
+        "title": "Bälle",
+        "sub": "Tennis vs Padel — die Unterschiede",
+        "component": "JourneyBaelle",
+        "src": "src/App.jsx:22834",
+        "visual": {
+          "scene": "SceneBalls",
+          "props": {},
+          "threeD": false
+        },
+        "blocks": [
+          {
+            "h": "Optisch fast gleich"
+          },
+          {
+            "p": "Beide gelb, beide mit Filz. Der Unterschied steckt innen: der Padel-Ball hat **weniger Innendruck** und ist eine Spur kleiner. Das macht ihn auf dem kleinen Platz langsamer und kontrollierbarer."
+          },
+          {
+            "h": "Die Vorgaben"
+          },
+          {
+            "def": "Durchmesser",
+            "text": "Padel 6,35–6,77 cm, Tennis 6,54–6,86 cm."
+          },
+          {
+            "def": "Gewicht",
+            "text": "Bei beiden 56–59,4 g."
+          },
+          {
+            "def": "Sprung",
+            "text": "Aus 2,54 m fallen gelassen: Padel 1,35–1,45 m, Tennis 1,35–1,47 m — fast gleich, wie die Szene oben zeigt."
+          },
+          {
+            "h": "Warum das zählt"
+          },
+          {
+            "ul": [
+              "Ein Tennisball ist auf dem Padel-Court zu schnell und kommt zu hoch von der Wand",
+              "Mit der Zeit verliert jeder Ball Druck — er springt dann flacher und stirbt an der Wand",
+              "Springt ein Ball merklich tiefer als die anderen: aussortieren, nicht weiterspielen"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "data": {
+    "shots": [
+      {
+        "id": "smash",
+        "title": "Smash / Remate",
+        "art": [
+          "smash"
+        ],
+        "desc": "Kraftvoller Schlag aus der Luft. Treffpunkt direkt über dem Kopf, Trajektorie steil nach unten.",
+        "stance": "Körper unter dem Ball, beide Arme hoch — der linke zielt zum Ball, der rechte schwingt voll aus."
+      },
+      {
+        "id": "bandeja",
+        "title": "Bandeja",
+        "art": [
+          "bandeja"
+        ],
+        "desc": "Defensiver Smash mit Slice. Gleitende, kontrollierte Bewegung — weniger Power, mehr Genauigkeit.",
+        "stance": "Treffpunkt rechts und oberhalb des Kopfes. Racketfläche flach, Schwung von hoch nach tief mit Seitenschnitt."
+      },
+      {
+        "id": "vibora",
+        "title": "Víbora",
+        "art": [
+          "vibora"
+        ],
+        "desc": "Kürzerer, schärferer Smash mit aggressivem Slice. Zwischen Bandeja und Smash — kontrolliert aber bissig.",
+        "stance": "Treffpunkt auf Schulterhöhe seitlich, Schlag mit gekürztem, schnellem Ausschwung."
+      },
+      {
+        "id": "volea",
+        "title": "Volea",
+        "art": [
+          "volea-vorhand",
+          "volea-rueckhand"
+        ],
+        "desc": "Volley — Schlag aus der Luft, ohne Bodenkontakt. Klassischer Netz-Schlag.",
+        "stance": "Frontal zum Netz, kompakte Bewegung. Racket vor dem Körper, Schlag aus der Schulter, kurzer Punch."
+      },
+      {
+        "id": "drive",
+        "title": "Drive",
+        "art": [
+          "drive-vorhand",
+          "drive-rueckhand"
+        ],
+        "desc": "Grundlinienschlag mit Topspin, gerade oder cross gespielt. Klassischer Aufbau- oder Druck-Schlag.",
+        "stance": "Seitlicher Stand, Racket weit zurück geführt, Treffpunkt auf Hüfthöhe, Schwung von tief nach hoch."
+      },
+      {
+        "id": "globo",
+        "title": "Globo",
+        "art": [
+          "globo"
+        ],
+        "desc": "Lob über die Gegner. Hoch und tief — zwingt das Gegner-Team zurück zur Grundlinie.",
+        "stance": "Tiefer Stand, Schläger unter dem Ball, weicher Schwung von tief nach hoch — der Ball muss fast vertikal nach oben."
+      },
+      {
+        "id": "chiquita",
+        "title": "Chiquita",
+        "desc": "Kurzer, weicher Ball direkt hinters Netz. Technische Antwort auf Volleys am Netz.",
+        "stance": "Stand zentral, Racket leicht von oben nach unten geführt, weicher Touch ohne Schwung."
+      }
+    ],
+    "RACKET_SHAPES": [
+      {
+        "id": "rund",
+        "name": "Rund",
+        "pts": [
+          "Größter Sweet Spot",
+          "Meiste Kontrolle",
+          "Einsteiger"
+        ]
+      },
+      {
+        "id": "tropfen",
+        "name": "Tropfen",
+        "pts": [
+          "Power & Kontrolle",
+          "Allrounder"
+        ]
+      },
+      {
+        "id": "diamant",
+        "name": "Diamant",
+        "pts": [
+          "Meiste Power",
+          "Sweet Spot oben",
+          "Fortgeschrittene"
+        ]
+      }
+    ],
+    "RACKET_RATIO": {
+      "rund": 0.5680473372781065,
+      "tropfen": 0.5502958579881657,
+      "diamant": 0.5650887573964497
+    },
+    "MATCHING_LEVELS": [
+      {
+        "id": "duo",
+        "name": "Duo",
+        "subtitle": "Partner Matching",
+        "symbol": "⊕",
+        "desc": "Stärken ergänzen, Schwächen ausgleichen. Für die perfekte Teamchemie.",
+        "color": "#3498DB"
+      },
+      {
+        "id": "mirror",
+        "name": "Mirror",
+        "subtitle": "Spiegel Matching",
+        "symbol": "≡",
+        "desc": "Gleicher Stil, gleiche DNA. Hohe Identität, aber Risiko von Schwächen-Dopplung.",
+        "color": "#E67E22"
+      },
+      {
+        "id": "counter",
+        "name": "Counter",
+        "subtitle": "Gegensatz Matching",
+        "symbol": "≠",
+        "desc": "Stil-Konflikte verstehen und gezielt herausfordern. Der Clash der Archetypen.",
+        "color": "#9B59B6"
+      }
+    ],
+    "MATCH_TIERS": [
+      {
+        "id": "S",
+        "name": "S-TIER",
+        "subtitle": "Elite Synergy",
+        "desc": "Perfekte Stilergänzung und ähnliches Spielniveau.",
+        "stars": 5,
+        "color": "#1A8754"
+      },
+      {
+        "id": "A",
+        "name": "A-TIER",
+        "subtitle": "Starke Chemie",
+        "desc": "Sehr gute Kombination und kleiner Level-Unterschied.",
+        "stars": 4,
+        "color": "#3498DB"
+      },
+      {
+        "id": "B",
+        "name": "B-TIER",
+        "subtitle": "Solides Match",
+        "desc": "Spielbar, aber Anpassung und Kommunikation nötig.",
+        "stars": 3,
+        "color": "#F39C12"
+      },
+      {
+        "id": "C",
+        "name": "C-TIER",
+        "subtitle": "Reibungs-Match",
+        "desc": "Stil-Konflikte oder Levelreibung — mehr Aufwand, weniger Flow.",
+        "stars": 2,
+        "color": "#E67E22"
+      },
+      {
+        "id": "X",
+        "name": "X-TIER",
+        "subtitle": "Chaos Mode",
+        "desc": "Bewusst wild und unvorhersehbar — für Spaß, Experimente und Events.",
+        "stars": 1,
+        "color": "#9B59B6"
+      }
+    ],
+    "PLAYER_LEVELS": [
+      {
+        "id": "L1",
+        "label": "Beginner",
+        "desc": "Grundlagen verstehen und erste Erfahrungen sammeln.",
+        "color": "#7F8C8D"
+      },
+      {
+        "id": "L2",
+        "label": "Fortgeschritten",
+        "desc": "Solide Technik, konstante Fortschritte und einfache Spielzüge.",
+        "color": "#16A085"
+      },
+      {
+        "id": "L3",
+        "label": "Kompetitiv",
+        "desc": "Sicheres Spiel, taktisches Denken und gezielte Schlagwahl.",
+        "color": "#27AE60"
+      },
+      {
+        "id": "L4",
+        "label": "Expert",
+        "desc": "Hohe Konstanz, komplexe Taktik und kontrollierte Spielsituationen.",
+        "color": "#2980B9"
+      },
+      {
+        "id": "L5",
+        "label": "Master",
+        "desc": "Wettkampfniveau mit präziser Technik und mentaler Stärke.",
+        "color": "#C0392B"
+      },
+      {
+        "id": "L6",
+        "label": "Elite",
+        "desc": "Spitzenamateur — antizipiert das Spiel, dominiert Rallyes.",
+        "color": "#8E44AD"
+      },
+      {
+        "id": "L7",
+        "label": "Ikone",
+        "desc": "Maximales Niveau — Padel als Kunst, Stil prägend für andere.",
+        "color": "#F39C12"
+      }
+    ]
+  }
+}

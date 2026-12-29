@@ -1,0 +1,15 @@
+{
+  "_source": "src/events.js",
+  "EVENTS": [
+    {
+      "id": "2026-08-24-padelhaus",
+      "date": "2026-08-24",
+      "from": "18:00",
+      "to": "20:00",
+      "format": "Americano",
+      "mode": "Mixed",
+      "venue": "Padel Haus Großmehring",
+      "maps": "Padel Haus Großmehring"
+    }
+  ]
+}

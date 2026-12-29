@@ -1,0 +1,10 @@
+{
+  "_source": "src/utils.js (COVERS, COVER_MAX)",
+  "COVERS": [
+    "journeyhero.jpeg",
+    "home-bg.jpg",
+    "regelwerkhero.jpeg",
+    "splash-intro-poster.jpg"
+  ],
+  "COVER_MAX": 800
+}

@@ -1,0 +1,63 @@
+{
+  "_source": "src/whatsNew.js",
+  "RELEASES": [
+    {
+      "id": "2026-09-schnellstarts",
+      "kicker": "Neu in RITMO",
+      "title": "Zwei Dinge, die Zeit sparen",
+      "slides": [
+        {
+          "img": "whatsnew/qs-home.jpg",
+          "ratio": "366 / 248",
+          "title": "Deine Runde, ein Tipp",
+          "text": "Leg deine festen Formate als Karte an: Dienstagsrunde, Feierabend, Firmenturnier.",
+          "spots": [
+            {
+              "x": 51.4,
+              "y": 27.8,
+              "label": "Ändern",
+              "side": "left"
+            },
+            {
+              "x": 79.2,
+              "y": 36,
+              "label": "Neu"
+            }
+          ]
+        },
+        {
+          "img": "whatsnew/qs-sheet.jpg",
+          "ratio": "390 / 452",
+          "title": "Einmal einstellen",
+          "text": "Format, Spieler, Courts, Zeit und Wertung — beim Start steht alles schon da."
+        },
+        {
+          "img": "whatsnew/court-setup.jpg",
+          "ratio": "324 / 271",
+          "title": "Plätze wie auf der Anlage",
+          "text": "Schieb die Courts dorthin, wo sie bei euch wirklich stehen.",
+          "spots": [
+            {
+              "x": 37.9,
+              "y": 44,
+              "label": "Verschieben"
+            }
+          ]
+        },
+        {
+          "img": "whatsnew/court-play.jpg",
+          "ratio": "362 / 259",
+          "title": "Ein Platz, ein Blick",
+          "text": "Im Turnier siehst du jeden Platz mit Stand. Tipp einen an — der Rest tritt zurück.",
+          "spots": [
+            {
+              "x": 27.5,
+              "y": 37,
+              "label": "Filtern"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

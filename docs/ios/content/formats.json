@@ -1,0 +1,206 @@
+{
+  "_source": "src/tournament.js",
+  "FORMATS": {
+    "americano": {
+      "name": "Americano",
+      "short": "Zufällige Partner, jede Runde neu gemischt.",
+      "team": false,
+      "groups": false,
+      "online": true
+    },
+    "mexicano": {
+      "name": "Mexicano",
+      "short": "Paarungen nach Tabellenstand (1+4 vs 2+3).",
+      "team": false,
+      "groups": false,
+      "online": true
+    },
+    "teamamericano": {
+      "name": "Team-Americano",
+      "short": "Feste Partner, rotierende Gegner ohne Wiederholung.",
+      "team": true,
+      "groups": false,
+      "online": true
+    },
+    "teammexicano": {
+      "name": "Team-Mexicano",
+      "short": "Feste Partner, Gegner nach Tabellenstand (1. vs 2.).",
+      "team": true,
+      "groups": false,
+      "online": true
+    },
+    "mixicano": {
+      "name": "Mixicano",
+      "short": "Mixed: jedes Team = 1× Gruppe A + 1× Gruppe B.",
+      "team": false,
+      "groups": true,
+      "online": false
+    },
+    "kingofcourt": {
+      "name": "King of the Court",
+      "short": "Sieger steigen auf, Verlierer ab — wer am Ende den King Court gewinnt, siegt.",
+      "team": false,
+      "groups": false,
+      "online": true
+    },
+    "knockout": {
+      "name": "K.-o.-Turnier",
+      "short": "Feste Teams — wer verliert, ist raus. Bis zum Finale.",
+      "team": true,
+      "groups": false,
+      "online": true
+    }
+  },
+  "FORMAT_RULES": {
+    "americano": [
+      [
+        "Prinzip",
+        "Doppel mit wechselnden Partnern — jede Runde werden neu gemischt."
+      ],
+      [
+        "Mixed",
+        "Optional: jedes Team eine Dame und ein Herr, Geschlecht per Knopf neben dem Namen."
+      ],
+      [
+        "Paarung",
+        "Jede Runde wird so gelost, dass möglichst neue Partner UND neue Gegner entstehen."
+      ],
+      [
+        "Wertung",
+        "Individuell: jede:r sammelt eigene Punkte, unabhängig vom Partner."
+      ],
+      [
+        "Passt für",
+        "Gemischte Spielstärken — jede:r spielt mit jedem."
+      ]
+    ],
+    "mexicano": [
+      [
+        "Prinzip",
+        "Americano mit Leistungsprinzip: die Tabelle bestimmt, wer gegen wen spielt."
+      ],
+      [
+        "Paarung",
+        "Je vier Nachbarn der Tabelle bilden einen Court — 1+4 gegen 2+3. Bei Punktgleichstand entscheidet, wer noch nicht gegeneinander gespielt hat."
+      ],
+      [
+        "Wertung",
+        "Individuell. Nach jeder Runde wird die Tabelle neu sortiert."
+      ],
+      [
+        "Passt für",
+        "Ausgeglichene Matches — die Spitze spielt gegen die Spitze."
+      ]
+    ],
+    "teamamericano": [
+      [
+        "Prinzip",
+        "Feste Paare über das ganze Turnier, nur die Gegner rotieren."
+      ],
+      [
+        "Teams",
+        "Nach Listen-Reihenfolge: 1+2, 3+4, … — dafür braucht es eine gerade Spielerzahl."
+      ],
+      [
+        "Paarung",
+        "So gelost, dass jedes Team gegen jedes andere spielt, bevor sich eine Begegnung wiederholt."
+      ],
+      [
+        "Wertung",
+        "Beide Team-Mitglieder bekommen dieselben Punkte."
+      ]
+    ],
+    "teammexicano": [
+      [
+        "Prinzip",
+        "Feste Paare, Gegner nach Tabellenstand statt zufällig."
+      ],
+      [
+        "Teams",
+        "Nach Listen-Reihenfolge: 1+2, 3+4, … — gerade Spielerzahl nötig."
+      ],
+      [
+        "Paarung",
+        "Tabellennachbarn treffen aufeinander: 1. gegen 2., 3. gegen 4. und so weiter."
+      ],
+      [
+        "Wertung",
+        "Beide Team-Mitglieder bekommen dieselben Punkte."
+      ]
+    ],
+    "mixicano": [
+      [
+        "Prinzip",
+        "Mixed-Format: jedes Team besteht aus einer Person aus Gruppe A und einer aus Gruppe B."
+      ],
+      [
+        "Gruppen",
+        "Zuweisung über den Knopf neben den Namen — als Damen/Herren oder als freie Gruppen A/B (z. B. stark/schwach). Mindestens zwei pro Gruppe."
+      ],
+      [
+        "Paarung",
+        "Partner und Gegner wechseln jede Runde, die Gruppen-Mischung bleibt erhalten."
+      ],
+      [
+        "Wertung",
+        "Individuell wie beim Americano."
+      ]
+    ],
+    "kingofcourt": [
+      [
+        "Prinzip",
+        "Court 1 ist der Thron: wer gewinnt, rückt auf, wer verliert, rutscht ab."
+      ],
+      [
+        "Paarung",
+        "Sieger steigen einen Court hoch, Verlierer einen runter; auf jedem Court wird neu gemischt. Welcher Court der King Court ist, legt ihr selbst fest."
+      ],
+      [
+        "Wertung",
+        "Keine Punkte- oder Siegwertung: es gewinnt, wer am Ende auf dem King Court gewinnt. Dahinter zählt die Position — Verlierer King Court, Sieger des nächsten Courts und so weiter."
+      ],
+      [
+        "Mixed",
+        "Optional: jedes Team eine Dame und ein Herr, dann steigen beide Leitern getrennt auf und ab."
+      ],
+      [
+        "Wichtig",
+        "Jedes Match braucht einen Sieger — bei Gleichstand Golden Point spielen."
+      ]
+    ],
+    "knockout": [
+      [
+        "Prinzip",
+        "K.-o.-System mit festen Teams: wer verliert, ist raus."
+      ],
+      [
+        "Teams",
+        "Nach Listen-Reihenfolge: 1+2, 3+4, … — gerade Spielerzahl nötig."
+      ],
+      [
+        "Ablauf",
+        "Jede Runde halbiert das Feld bis zum Finale; bei ungerader Team-Zahl gibt es ein Freilos."
+      ],
+      [
+        "Wichtig",
+        "Unentschieden gibt es nicht — bei Gleichstand entscheidet der Golden Point."
+      ]
+    ]
+  },
+  "WIN_LINES": [
+    "Wer nicht gewinnt, verliert.",
+    "Ehre dem Sieger.",
+    "Die Maschine hat gewonnen. Bitte Padelöl nachfüllen.",
+    "Die erste Runde an der Bar geht auf {n}.",
+    "Glas gezittert, Ball getroffen, Pokal geholt.",
+    "Bandeja, Víbora, Sieg. Genau in dieser Reihenfolge.",
+    "Die anderen haben auch schön gespielt. Ehrlich.",
+    "Gegner sortiert, Pokal poliert.",
+    "Wer {n} schlagen will, muss früher aufstehen.",
+    "Kein Lob zu hoch, kein Ball zu weit.",
+    "Por tres, por cuatro, por favor.",
+    "Offiziell bestätigt: kein Zufall.",
+    "Schweiß, Glas, Glorie.",
+    "Heute zu stark für die Wand. Und für alle anderen."
+  ]
+}

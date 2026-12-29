@@ -1,0 +1,151 @@
+{
+  "_source": "src/padelStyles.js (PADEL_QUIZ, computeStyle/computeStyles)",
+  "scoring": "Jede Antwort ist eine Stimme fuer ihren Buchstaben (Gewicht 1). Primaer = meiste Stimmen, bei Gleichstand der fruehere Buchstabe (a vor b …). Sekundaer = zweitmeiste Stimmen mit mindestens 1.",
+  "answerToStyle": {
+    "a": "chico",
+    "b": "toro",
+    "c": "individuoso",
+    "d": "muro",
+    "e": "fantasma",
+    "f": "motor",
+    "g": "hysterica"
+  },
+  "questions": [
+    {
+      "key": "q1",
+      "label": "Was fühlt sich für dich am besten an?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Ein solides, fehlerfreies Match"
+        },
+        {
+          "id": "b",
+          "label": "Den Punkt mit Power beenden"
+        },
+        {
+          "id": "c",
+          "label": "Den Gegner taktisch ausspielen"
+        },
+        {
+          "id": "d",
+          "label": "Alles verteidigen, bis der Fehler kommt"
+        },
+        {
+          "id": "e",
+          "label": "Mit etwas Unerwartetem überraschen"
+        },
+        {
+          "id": "f",
+          "label": "Jeden Ball noch erreichen"
+        },
+        {
+          "id": "g",
+          "label": "Auf der Emotionswelle surfen"
+        }
+      ]
+    },
+    {
+      "key": "q2",
+      "label": "Deine größte Stärke?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Vielseitigkeit"
+        },
+        {
+          "id": "b",
+          "label": "Dominanz"
+        },
+        {
+          "id": "c",
+          "label": "Spielintelligenz"
+        },
+        {
+          "id": "d",
+          "label": "Geduld"
+        },
+        {
+          "id": "e",
+          "label": "Kreativität"
+        },
+        {
+          "id": "f",
+          "label": "Ausdauer"
+        },
+        {
+          "id": "g",
+          "label": "Leidenschaft"
+        }
+      ]
+    },
+    {
+      "key": "q3",
+      "label": "Wie gewinnst du am liebsten?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Konstanz"
+        },
+        {
+          "id": "b",
+          "label": "Druck"
+        },
+        {
+          "id": "c",
+          "label": "Strategie"
+        },
+        {
+          "id": "d",
+          "label": "Fehler des Gegners"
+        },
+        {
+          "id": "e",
+          "label": "Überraschung"
+        },
+        {
+          "id": "f",
+          "label": "Längere Rallyes"
+        },
+        {
+          "id": "g",
+          "label": "Momentum"
+        }
+      ]
+    },
+    {
+      "key": "q4",
+      "label": "Dein größtes Risiko?",
+      "options": [
+        {
+          "id": "a",
+          "label": "Zu vorsichtig"
+        },
+        {
+          "id": "b",
+          "label": "Zu aggressiv"
+        },
+        {
+          "id": "c",
+          "label": "Zu kompliziert"
+        },
+        {
+          "id": "d",
+          "label": "Zu passiv"
+        },
+        {
+          "id": "e",
+          "label": "Zu verspielt"
+        },
+        {
+          "id": "f",
+          "label": "Zu laufintensiv"
+        },
+        {
+          "id": "g",
+          "label": "Zu emotional"
+        }
+      ]
+    }
+  ]
+}
